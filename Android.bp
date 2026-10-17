@@ -1,2 +1,10 @@
 soong_namespace {
 }
+
+// wpa_supplicant.conf from the template of external/wpa_supplicant_8
+prebuilt_etc {
+    name: "wpa_supplicant.conf",
+    src: ":wpa_supplicant_conf_gen",
+    sub_dir: "wifi",
+    vendor: true,
+}

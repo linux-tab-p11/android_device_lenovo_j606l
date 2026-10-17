@@ -44,7 +44,7 @@ PRODUCT_VENDOR_PROPERTIES += \
 # Software security HALs (no TEE access from the mainline kernel yet)
 PRODUCT_PACKAGES += \
     android.hardware.security.keymint-service.nonsecure \
-    android.hardware.gatekeeper-service.nonsecure \
+    com.android.hardware.gatekeeper.nonsecure \
     android.hardware.drm-service.clearkey
 
 # Power, health (battery from /sys/class/power_supply)
@@ -55,8 +55,7 @@ PRODUCT_PACKAGES += \
 
 # Audio: AIDL reference HAL until ours on top of the UCM profile is written
 PRODUCT_PACKAGES += \
-    android.hardware.audio.service-aidl.example \
-    android.hardware.audio.effect.service-aidl.example
+    com.android.hardware.audio
 
 # Wi-Fi (ath10k, nl80211)
 PRODUCT_PACKAGES += \
