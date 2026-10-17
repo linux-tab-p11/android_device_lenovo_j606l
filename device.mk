@@ -44,13 +44,11 @@ PRODUCT_VENDOR_PROPERTIES += \
 # Software security HALs (no TEE access from the mainline kernel yet)
 PRODUCT_PACKAGES += \
     android.hardware.security.keymint-service.nonsecure \
-    com.android.hardware.gatekeeper.nonsecure \
-    android.hardware.drm-service.clearkey
+    com.android.hardware.gatekeeper.nonsecure
 
 # Power, health (battery from /sys/class/power_supply)
 PRODUCT_PACKAGES += \
     android.hardware.power-service.example \
-    android.hardware.power.stats-service.example \
     android.hardware.health-service.example
 
 # Audio: AIDL reference HAL until ours on top of the UCM profile is written
@@ -59,7 +57,6 @@ PRODUCT_PACKAGES += \
 
 # Wi-Fi (ath10k, nl80211)
 PRODUCT_PACKAGES += \
-    hostapd \
     wpa_supplicant \
     wpa_supplicant.conf
 
@@ -80,11 +77,9 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml \
     frameworks/native/data/etc/android.hardware.bluetooth_le.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth_le.xml
 
-# Qualcomm userspace (linux-msm projects, see the local manifest)
+# Qualcomm userspace (linux-msm projects, see the local manifest). The
+# protection domain mapper and the QRTR name service are in the kernel.
 PRODUCT_PACKAGES += \
-    qrtr-cfg \
-    qrtr-lookup \
-    pd-mapper \
     tqftpserv \
     rmtfs
 

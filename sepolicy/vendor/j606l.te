@@ -1,13 +1,5 @@
 # Domains for our services. No allow rules yet: the device runs permissive
 # during development and the denials collected there will become the policy.
-type qrtr, domain;
-type qrtr_exec, exec_type, vendor_file_type, file_type;
-init_daemon_domain(qrtr)
-
-type pd_mapper, domain;
-type pd_mapper_exec, exec_type, vendor_file_type, file_type;
-init_daemon_domain(pd_mapper)
-
 type tqftpserv, domain;
 type tqftpserv_exec, exec_type, vendor_file_type, file_type;
 init_daemon_domain(tqftpserv)

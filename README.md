@@ -15,7 +15,7 @@ ARMv8.0, so no emulated LSE atomics.
 | Path | Content |
 |---|---|
 | `BoardConfig.mk` | ARMv8.0, inline kernel build with the `j606l*.config` fragments, boot header v2 with the DTB, partitions |
-| `device.mk` | Mesa/freedreno, drm_hwcomposer, minigbm, software KeyMint/Gatekeeper, Wi-Fi, Bluetooth, linux-msm daemons |
+| `device.mk` | Mesa/freedreno, drm_hwcomposer, minigbm, software KeyMint/Gatekeeper, Wi-Fi, Bluetooth, tqftpserv and rmtfs |
 | `rootdir/` | fstab, init scripts, ueventd, helper scripts |
 | `bdaddr/` | `j606l-bdaddr`: sets the factory Bluetooth address (from persist) through the mgmt interface |
 | `sepolicy/vendor/` | Labels and domains of our services; the device runs permissive for now |

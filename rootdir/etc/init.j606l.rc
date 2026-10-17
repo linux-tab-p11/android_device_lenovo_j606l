@@ -2,9 +2,6 @@
 
 import /vendor/etc/init/hw/init.j606l.usb.rc
 
-on early-init
-    exec - root -- /vendor/bin/qrtr-cfg 1
-
 on early-fs
     start vold
     # Lenovo's persist partition (factory Bluetooth address), read only
@@ -16,7 +13,6 @@ on fs
 
 on post-fs
     setrlimit 8 67108864 67108864
-    start pd_mapper
     # DSPs, video codec, IPA, touch, Bluetooth: their firmware was not readable
     # at probe time, before /vendor was mounted
     exec - root root -- /vendor/bin/j606l-hw.sh
@@ -51,15 +47,8 @@ on property:sys.boot_completed=1
 on shutdown
     stop rmtfs
 
-# Qualcomm userspace (the QRTR name service is in the kernel): protection
-# domains, TFTP for the modem's files, remote file system (modem EFS on UFS)
-service pd_mapper /vendor/bin/pd-mapper
-    class core
-    user root
-    group system
-    disabled
-    oneshot
-
+# Qualcomm userspace (QRTR name service and protection domain mapper are in
+# the kernel): TFTP for the modem's files, remote file system (modem EFS on UFS)
 service tqftpserv /vendor/bin/tqftpserv
     class core
     user root
