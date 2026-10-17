@@ -1,0 +1,114 @@
+# Lenovo Tab P11 LTE (TB-J606L) on the mainline kernel
+
+import /vendor/etc/init/hw/init.j606l.usb.rc
+
+on early-init
+    exec - root -- /vendor/bin/qrtr-cfg 1
+
+on early-fs
+    start vold
+    # Lenovo's persist partition (factory Bluetooth address), read only
+    mkdir /mnt/vendor/persist 0755 root root
+
+on fs
+    mount_all /vendor/etc/fstab.${ro.hardware} --early
+    swapon_all /vendor/etc/fstab.${ro.hardware}
+
+on post-fs
+    setrlimit 8 67108864 67108864
+    start pd_mapper
+    # DSPs, video codec, IPA, touch, Bluetooth: their firmware was not readable
+    # at probe time, before /vendor was mounted
+    exec - root root -- /vendor/bin/j606l-hw.sh
+
+on late-fs
+    mount_all /vendor/etc/fstab.${ro.hardware} --late
+
+on post-fs-data
+    mkdir /data/vendor/wifi 0770 wifi wifi
+    mkdir /data/vendor/wifi/wpa 0770 wifi wifi
+    mkdir /data/vendor/wifi/wpa/sockets 0770 wifi wifi
+    write /sys/class/firmware/timeout 1
+    start tqftpserv
+    start rmtfs
+
+on init
+    write /sys/block/zram0/comp_algorithm lz4
+    # No suspend until it is verified on Android
+    write /sys/power/wake_lock j606l
+    write /dev/cpuset/foreground/cpus 0-7
+    write /dev/cpuset/background/cpus 0-7
+    write /dev/cpuset/system-background/cpus 0-7
+    write /dev/cpuset/top-app/cpus 0-7
+
+on property:sys.boot_completed=1
+    # SM6115: 0-3 Cortex-A53 (silver), 4-7 Cortex-A73 (gold)
+    write /dev/cpuset/foreground/cpus 0-6
+    write /dev/cpuset/top-app/cpus 0-7
+    write /dev/cpuset/background/cpus 0-1
+    write /dev/cpuset/system-background/cpus 0-3
+
+on shutdown
+    stop rmtfs
+
+# Qualcomm userspace (the QRTR name service is in the kernel): protection
+# domains, TFTP for the modem's files, remote file system (modem EFS on UFS)
+service pd_mapper /vendor/bin/pd-mapper
+    class core
+    user root
+    group system
+    disabled
+    oneshot
+
+service tqftpserv /vendor/bin/tqftpserv
+    class core
+    user root
+    group system
+    disabled
+    oneshot
+
+service rmtfs /vendor/bin/rmtfs -o /dev/block/by-name -P -r -s
+    class core
+    user root
+    group system
+    disabled
+    oneshot
+
+# Factory Bluetooth address: without it hci0 stays "unconfigured"
+service set_bdaddr /vendor/bin/set_bdaddr.sh
+    class core
+    user root
+    group system
+    capabilities NET_ADMIN
+    oneshot
+
+service wpa_supplicant /vendor/bin/hw/wpa_supplicant \
+        -Dnl80211 -g@android:wpa_wlan0
+    interface aidl android.hardware.wifi.supplicant.ISupplicant/default
+    socket wpa_wlan0 dgram 660 wifi wifi
+    class main
+    disabled
+    oneshot
+
+# Debug (userdebug): logs every 5 s for 10 minutes in /metadata/j606l-log
+service j606l_log /vendor/bin/j606l-log.sh
+    user root
+    group root system log
+    disabled
+    oneshot
+
+on post-fs && property:ro.debuggable=1
+    start j606l_log
+
+# Linux container (Alpine) in /data/ct/alpine: setprop vendor.j606l.ct start|stop
+service j606l_ct /vendor/bin/j606l-ct.sh
+    user root
+    group root
+    disabled
+    oneshot
+
+on property:vendor.j606l.ct=start
+    start j606l_ct
+
+on property:vendor.j606l.ct=stop
+    stop j606l_ct

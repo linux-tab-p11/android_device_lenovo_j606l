@@ -1,0 +1,129 @@
+# Lenovo Tab P11 LTE (TB-J606L), Snapdragon 662 (SM6115), mainline kernel.
+# Same family as Linaro's db845c in AOSP (device/linaro/dragonboard): Adreno
+# with Mesa freedreno, display through drm_hwcomposer, buffers from minigbm,
+# Wi-Fi/Bluetooth WCN3990 with the upstream drivers, DSPs via qrtr/rmtfs.
+
+DEVICE_PATH := device/lenovo/j606l
+
+PRODUCT_SOONG_NAMESPACES += $(DEVICE_PATH)
+
+PRODUCT_SHIPPING_API_LEVEL := 29
+PRODUCT_AAPT_CONFIG := normal large xlarge
+PRODUCT_AAPT_PREF_CONFIG := xhdpi
+
+# The mainline kernel is newer than any GKI branch the compatibility matrices list
+PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
+
+# Dynamic partitions (our own logical partitions, see fstab.j606l)
+PRODUCT_USE_DYNAMIC_PARTITIONS := true
+
+# Graphics: Mesa (freedreno), drm_hwcomposer, minigbm
+PRODUCT_PACKAGES += \
+    libEGL_mesa \
+    libGLESv1_CM_mesa \
+    libGLESv2_mesa \
+    libgallium_dri \
+    vulkan.freedreno \
+    android.hardware.composer.hwc3-service.drm \
+    android.hardware.graphics.allocator-service.minigbm_msm \
+    mapper.minigbm_msm
+
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.hardware.egl=mesa \
+    ro.hardware.vulkan=freedreno \
+    ro.hardware.gralloc=minigbm_msm \
+    ro.opengles.version=196610 \
+    vendor.hwc.drm.device=/dev/dri/card1 \
+    vendor.minigbm.debug=nocompression \
+    ro.sf.lcd_density=240 \
+    debug.sf.ignore_hwc_physical_display_orientation=true \
+    ro.surface_flinger.primary_display_orientation=ORIENTATION_270
+
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.opengles.aep.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.opengles.aep.xml \
+    frameworks/native/data/etc/android.hardware.vulkan.level-1.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.level.xml \
+    frameworks/native/data/etc/android.hardware.vulkan.version-1_3.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.version.xml
+
+# Software security HALs (no TEE access from the mainline kernel yet)
+PRODUCT_PACKAGES += \
+    android.hardware.security.keymint-service.nonsecure \
+    android.hardware.gatekeeper-service.nonsecure \
+    android.hardware.drm-service.clearkey
+
+# Power, health (battery from /sys/class/power_supply)
+PRODUCT_PACKAGES += \
+    android.hardware.power-service.example \
+    android.hardware.power.stats-service.example \
+    android.hardware.health-service.example
+
+# Audio: AIDL reference HAL until ours on top of the UCM profile is written
+PRODUCT_PACKAGES += \
+    android.hardware.audio.service-aidl.example \
+    android.hardware.audio.effect.service-aidl.example
+
+# Wi-Fi (ath10k, nl80211)
+PRODUCT_PACKAGES += \
+    hostapd \
+    wpa_supplicant \
+    wpa_supplicant.conf
+
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/configs/wifi/wpa_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/wpa_supplicant_overlay.conf \
+    $(DEVICE_PATH)/configs/wifi/p2p_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/p2p_supplicant_overlay.conf \
+    frameworks/native/data/etc/android.hardware.wifi.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.xml
+
+PRODUCT_VENDOR_PROPERTIES += \
+    wifi.interface=wlan0
+
+# Bluetooth (hci_qca, HCI user channel)
+PRODUCT_PACKAGES += \
+    android.hardware.bluetooth-service.default \
+    j606l-bdaddr
+
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml \
+    frameworks/native/data/etc/android.hardware.bluetooth_le.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth_le.xml
+
+# Qualcomm userspace (linux-msm projects, see the local manifest)
+PRODUCT_PACKAGES += \
+    qrtr-cfg \
+    qrtr-lookup \
+    pd-mapper \
+    tqftpserv \
+    rmtfs
+
+# Touchscreen, pen, USB host, tablet features
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/idc/himax-touchscreen.idc:$(TARGET_COPY_OUT_VENDOR)/usr/idc/himax-touchscreen.idc \
+    $(DEVICE_PATH)/idc/himax-pen.idc:$(TARGET_COPY_OUT_VENDOR)/usr/idc/himax-pen.idc \
+    frameworks/native/data/etc/android.hardware.touchscreen.multitouch.jazzhand.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.touchscreen.multitouch.jazzhand.xml \
+    frameworks/native/data/etc/android.hardware.usb.host.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.host.xml \
+    frameworks/native/data/etc/android.hardware.usb.accessory.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.accessory.xml \
+    frameworks/native/data/etc/tablet_core_hardware.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/tablet_core_hardware.xml
+
+# Init: first stage fstab in the ramdisk, the rest on vendor
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/rootdir/etc/fstab.j606l:$(TARGET_COPY_OUT_RAMDISK)/fstab.j606l \
+    $(DEVICE_PATH)/rootdir/etc/fstab.j606l:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.j606l \
+    $(DEVICE_PATH)/rootdir/etc/init.j606l.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.j606l.rc \
+    $(DEVICE_PATH)/rootdir/etc/init.j606l.usb.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.j606l.usb.rc \
+    $(DEVICE_PATH)/rootdir/etc/ueventd.j606l.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc \
+    $(DEVICE_PATH)/rootdir/bin/j606l-hw.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-hw.sh \
+    $(DEVICE_PATH)/rootdir/bin/set_udc.sh:$(TARGET_COPY_OUT_VENDOR)/bin/set_udc.sh \
+    $(DEVICE_PATH)/rootdir/bin/set_bdaddr.sh:$(TARGET_COPY_OUT_VENDOR)/bin/set_bdaddr.sh \
+    $(DEVICE_PATH)/rootdir/bin/j606l-log.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-log.sh \
+    $(DEVICE_PATH)/rootdir/bin/j606l-ct.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-ct.sh
+
+# Memory: zram, no ashmem device on mainline (memfd)
+PRODUCT_VENDOR_PROPERTIES += \
+    sys.use_memfd=true
+
+# Development: adb without authorization on userdebug
+ifneq ($(TARGET_BUILD_VARIANT),user)
+PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
+    ro.adb.secure=0 \
+    persist.sys.usb.config=adb
+endif
+
+# Proprietary firmware (private repository vendor/lenovo/j606l)
+$(call inherit-product-if-exists, vendor/lenovo/j606l/j606l-vendor.mk)

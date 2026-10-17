@@ -1,0 +1,98 @@
+# Lenovo Tab P11 LTE (TB-J606L) on the mainline kernel
+#
+# First draft, not built yet: the kernel and DTB variables in particular are
+# to be checked against vendor/lineage/build/tasks/kernel.mk of lineage-24.0.
+
+DEVICE_PATH := device/lenovo/j606l
+
+# Architecture: SM6115 = 4x Cortex-A73 + 4x Cortex-A53, ARMv8.0 (no LSE
+# atomics, which is why prebuilt ARMv8.2 vendors are slow here). 64-bit only.
+TARGET_ARCH := arm64
+TARGET_ARCH_VARIANT := armv8-a
+TARGET_CPU_ABI := arm64-v8a
+TARGET_CPU_VARIANT := cortex-a53
+TARGET_CPU_VARIANT_RUNTIME := cortex-a53
+
+TARGET_BOARD_PLATFORM := sm6115
+TARGET_BOOTLOADER_BOARD_NAME := j606l
+TARGET_NO_BOOTLOADER := true
+
+# Kernel: the quasi-mainline tree shared with Linux (linux-tab-p11/linux-sm6115,
+# branch j606l), configured with its fragments in arch/arm64/configs/
+TARGET_KERNEL_SOURCE := kernel/lenovo/sm6115
+TARGET_KERNEL_CONFIG := defconfig j606l.config j606l-android.config j606l-lxc.config
+TARGET_KERNEL_ARCH := arm64
+TARGET_KERNEL_CLANG_COMPILE := true
+BOARD_KERNEL_IMAGE_NAME := Image.gz
+# Everything is built in: no modules, no vendor_dlkm
+TARGET_KERNEL_NO_MODULES := true
+
+# Boot image: header v2 with the DTB in its own section (accepted by Lenovo's
+# ABL); the stock dtbo partition must be the empty 2-byte image
+BOARD_BOOT_HEADER_VERSION := 2
+BOARD_INCLUDE_DTB_IN_BOOTIMG := true
+TARGET_KERNEL_DTB := qcom/sm6115-lenovo-j606l.dtb
+BOARD_KERNEL_BASE := 0x00000000
+BOARD_KERNEL_PAGESIZE := 4096
+BOARD_KERNEL_OFFSET := 0x00008000
+BOARD_RAMDISK_OFFSET := 0x01000000
+BOARD_KERNEL_TAGS_OFFSET := 0x00000100
+BOARD_DTB_OFFSET := 0x01f00000
+BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
+BOARD_MKBOOTIMG_ARGS += --kernel_offset $(BOARD_KERNEL_OFFSET)
+BOARD_MKBOOTIMG_ARGS += --ramdisk_offset $(BOARD_RAMDISK_OFFSET)
+BOARD_MKBOOTIMG_ARGS += --tags_offset $(BOARD_KERNEL_TAGS_OFFSET)
+BOARD_MKBOOTIMG_ARGS += --dtb_offset $(BOARD_DTB_OFFSET)
+
+BOARD_KERNEL_CMDLINE := \
+    console=tty0 \
+    printk.devkmsg=on \
+    log_buf_len=8M \
+    androidboot.hardware=j606l \
+    androidboot.fstab_suffix=j606l \
+    androidboot.boot_devices=soc@0/4804000.ufshc \
+    firmware_class.path=/vendor/firmware/
+# Development: userdebug builds honour this, user builds ignore it
+BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
+
+# Partitions. Development layout: booted with "fastboot boot", system and
+# vendor in our own logical partitions (see fstab.j606l and the README); no
+# A/B updates, no recovery, slot B with the stock Android left untouched.
+AB_OTA_UPDATER := false
+TARGET_NO_RECOVERY := true
+BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
+
+BOARD_SUPER_PARTITION_SIZE := 12884901888
+BOARD_SUPER_PARTITION_GROUPS := j606l_dynamic_partitions
+BOARD_J606L_DYNAMIC_PARTITIONS_PARTITION_LIST := system vendor
+BOARD_J606L_DYNAMIC_PARTITIONS_SIZE := 4294967296
+
+BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := ext4
+TARGET_USERIMAGES_USE_EXT4 := true
+# product and system_ext inside system: one partition less to make room for
+TARGET_COPY_OUT_PRODUCT := system/product
+TARGET_COPY_OUT_SYSTEM_EXT := system/system_ext
+TARGET_COPY_OUT_VENDOR := vendor
+TARGET_COPY_OUT_ODM := vendor/odm
+
+# Graphics: Mesa with freedreno (Adreno 610), Vulkan turnip
+BOARD_MESA3D_USES_MESON_BUILD := true
+BOARD_MESA3D_GALLIUM_DRIVERS := freedreno
+BOARD_MESA3D_VULKAN_DRIVERS := freedreno
+BOARD_GPU_DRIVERS := freedreno
+TARGET_USES_HWC2 := true
+
+# Wi-Fi: ath10k through nl80211, no vendor Wi-Fi HAL
+WPA_SUPPLICANT_VERSION := VER_0_8_X
+BOARD_WPA_SUPPLICANT_DRIVER := NL80211
+BOARD_HOSTAPD_DRIVER := NL80211
+
+# VINTF
+DEVICE_MANIFEST_FILE := $(DEVICE_PATH)/manifest.xml
+
+# SELinux (permissive during development, see BOARD_KERNEL_CMDLINE)
+BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
+
+-include vendor/lenovo/j606l/BoardConfigVendor.mk

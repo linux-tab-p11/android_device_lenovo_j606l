@@ -1,0 +1,6 @@
+cc_binary {
+    name: "j606l-bdaddr",
+    srcs: ["j606l-bdaddr.c"],
+    vendor: true,
+    cflags: ["-Wall", "-Werror"],
+}

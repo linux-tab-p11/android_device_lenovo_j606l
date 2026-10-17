@@ -1,0 +1,13 @@
+# TB-J606L, LineageOS on the mainline kernel (development layout).
+# Our own logical partitions in super, next to the untouched stock Android of
+# slot B: they are created by hand from fastbootd (see README), never system_b,
+# vendor_b, userdata or metadata. Booted with "fastboot boot" only.
+#<src>                                  <mnt_point>        <type> <mnt_flags>                                      <fs_mgr_flags>
+los_system                              /system            ext4   ro,barrier=1                                     wait,logical,first_stage_mount
+los_vendor                              /vendor            ext4   ro,barrier=1                                     wait,logical,first_stage_mount
+los_meta                                /metadata          ext4   noatime,nosuid,nodev,discard                     wait,logical,first_stage_mount,check
+/dev/block/by-name/persist              /mnt/vendor/persist ext4  ro,noload,nodev,nosuid,noexec                    wait
+los_data                                /data              ext4   noatime,nosuid,nodev,discard,noauto_da_alloc     latemount,wait,logical,check,quota
+/devices/platform/soc@0/4ef8800.usb/*   auto               auto   defaults                                         voldmanaged=usb:auto
+/devices/platform/soc@0/4784000.mmc/mmc_host/mmc* auto    auto   defaults                                         voldmanaged=sdcard1:auto
+/dev/block/zram0                        none               swap   defaults                                         zramsize=50%

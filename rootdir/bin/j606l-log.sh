@@ -1,0 +1,34 @@
+#!/vendor/bin/sh
+# Debug: save logs and state to /metadata/j606l-log (ml_meta, mounted early) every 5 s for 10 minutes,
+# to read them later from Linux (ml_meta partition) when adb does not work.
+D=${1:-/metadata/j606l-log}
+mkdir -p $D
+i=0
+while [ $i -lt 120 ]; do
+	cat /sys/fs/selinux/enforce > $D/enforce 2>&1
+	dmesg > $D/dmesg.txt 2>&1
+	/system/bin/logcat -d -b all > $D/logcat.txt 2>&1
+	getprop > $D/props.txt 2>&1
+	ps -A -o PID,USER,LABEL,STAT,NAME > $D/ps.txt 2>&1
+	ls -l /sys/class/udc /config/usb_gadget/g1/configs/b.1 > $D/usb.txt 2>&1
+	cat /sys/kernel/debug/dri/1/state > $D/drm-state.txt 2>&1
+	cat /sys/class/vtconsole/vtcon*/bind > $D/vtcon.txt 2>&1
+	P=$(pidof android.hardware.bluetooth-service.default)
+	if [ -n "$P" ]; then
+		/system/bin/debuggerd -b $P > $D/bt-hal-stack.txt 2>&1
+		for t in /proc/$P/task/*; do
+			echo "== $t $(cat $t/comm) $(cat $t/wchan)"; cat $t/stack
+		done > $D/bt-hal-kstack.txt 2>&1
+	fi
+	ls /sys/kernel/debug/bluetooth/hci0 > $D/bt-hci0.txt 2>&1
+	echo $i > $D/count
+	# copy readable from adb (adb pull /data/local/tmp/j606l-log)
+	if [ -d /data/local/tmp ]; then
+		mkdir -p /data/local/tmp/j606l-log
+		cp $D/* /data/local/tmp/j606l-log/ 2>/dev/null
+		chmod -R a+rX /data/local/tmp/j606l-log
+	fi
+	sync
+	sleep 5
+	i=$((i + 1))
+done

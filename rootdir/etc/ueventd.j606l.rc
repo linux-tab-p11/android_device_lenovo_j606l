@@ -1,0 +1,5 @@
+# GPU (card1 = msm, the display controller and Adreno 610) and its render node
+/dev/dri/card*            0666   system     graphics
+/dev/dri/renderD*         0666   system     graphics
+/dev/sw_sync              0660   root       graphics
+/dev/video*               0660   system     camera
