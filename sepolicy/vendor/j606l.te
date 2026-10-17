@@ -32,3 +32,7 @@ init_daemon_domain(set_udc)
 type j606l_debug, domain;
 type j606l_debug_exec, exec_type, vendor_file_type, file_type;
 init_daemon_domain(j606l_debug)
+
+# Lenovo persist partition (factory Bluetooth/Wi-Fi addresses, sensor
+# registry): the type comes from the Qualcomm policy, not AOSP's
+type persist_file, file_type;
