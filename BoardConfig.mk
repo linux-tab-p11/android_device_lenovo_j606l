@@ -67,6 +67,10 @@ BOARD_SUPER_PARTITION_GROUPS := j606l_dynamic_partitions
 BOARD_J606L_DYNAMIC_PARTITIONS_PARTITION_LIST := system vendor
 BOARD_J606L_DYNAMIC_PARTITIONS_SIZE := 4294967296
 
+# /metadata (los_meta) is mounted in the first stage: its mount point must
+# exist in the system image, which becomes the root
+BOARD_USES_METADATA_PARTITION := true
+
 BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := ext4
