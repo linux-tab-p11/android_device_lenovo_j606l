@@ -77,7 +77,8 @@ TARGET_COPY_OUT_SYSTEM_EXT := system/system_ext
 TARGET_COPY_OUT_VENDOR := vendor
 TARGET_COPY_OUT_ODM := vendor/odm
 
-# Graphics: Mesa with freedreno (Adreno 610), Vulkan turnip
+# Graphics: Mesa with freedreno (Adreno 610), Vulkan turnip. Not used yet:
+# needs upstream Mesa in external/mesa3d (see device.mk)
 BOARD_MESA3D_USES_MESON_BUILD := true
 BOARD_MESA3D_GALLIUM_DRIVERS := freedreno
 BOARD_MESA3D_VULKAN_DRIVERS := freedreno

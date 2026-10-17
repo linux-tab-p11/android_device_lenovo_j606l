@@ -17,32 +17,29 @@ PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
 # Dynamic partitions (our own logical partitions, see fstab.j606l)
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
-# Graphics: Mesa (freedreno), drm_hwcomposer, minigbm
+# Graphics: drm_hwcomposer and minigbm.
+# TEMPORARY: GLES through ANGLE on SwiftShader (software Vulkan), because the
+# AOSP external/mesa3d only carries gfxstream: Mesa freedreno needs upstream
+# Mesa with its Android meson integration (next step).
 PRODUCT_PACKAGES += \
-    libEGL_mesa \
-    libGLESv1_CM_mesa \
-    libGLESv2_mesa \
-    libgallium_dri \
-    vulkan.freedreno \
+    libEGL_angle \
+    libGLESv1_CM_angle \
+    libGLESv2_angle \
+    vulkan.pastel \
     android.hardware.composer.hwc3-service.drm \
-    android.hardware.graphics.allocator-service.minigbm_msm \
-    mapper.minigbm_msm
+    android.hardware.graphics.allocator-service.minigbm \
+    mapper.minigbm
 
 PRODUCT_VENDOR_PROPERTIES += \
-    ro.hardware.egl=mesa \
-    ro.hardware.vulkan=freedreno \
-    ro.hardware.gralloc=minigbm_msm \
+    ro.hardware.egl=angle \
+    ro.hardware.vulkan=pastel \
+    ro.hardware.gralloc=minigbm \
     ro.opengles.version=196610 \
     vendor.hwc.drm.device=/dev/dri/card1 \
     vendor.minigbm.debug=nocompression \
     ro.sf.lcd_density=240 \
     debug.sf.ignore_hwc_physical_display_orientation=true \
     ro.surface_flinger.primary_display_orientation=ORIENTATION_270
-
-PRODUCT_COPY_FILES += \
-    frameworks/native/data/etc/android.hardware.opengles.aep.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.opengles.aep.xml \
-    frameworks/native/data/etc/android.hardware.vulkan.level-1.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.level.xml \
-    frameworks/native/data/etc/android.hardware.vulkan.version-1_3.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.version.xml
 
 # Software security HALs (no TEE access from the mainline kernel yet)
 PRODUCT_PACKAGES += \
