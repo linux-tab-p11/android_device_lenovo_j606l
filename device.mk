@@ -61,6 +61,11 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     com.android.hardware.audio
 
+# The reference effects HAL aborts without its configuration, and init then
+# kills the whole audio APEX (and audioserver) in a loop
+PRODUCT_COPY_FILES += \
+    hardware/interfaces/audio/aidl/default/audio_effects_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects_config.xml
+
 # Wi-Fi (ath10k, nl80211)
 PRODUCT_PACKAGES += \
     wpa_supplicant \
