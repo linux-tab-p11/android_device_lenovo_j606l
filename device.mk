@@ -98,9 +98,13 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.usb.accessory.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.accessory.xml \
     frameworks/native/data/etc/tablet_core_hardware.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/tablet_core_hardware.xml
 
+# product and system_ext live inside system: keep init from looking for them as
+# separate logical partitions (MountMissingSystemPartitions), as GSIs do
+PRODUCT_PACKAGES += \
+    gsi_skip_mount.cfg
+
 # Init: first stage fstab in the ramdisk, the rest on vendor
 PRODUCT_COPY_FILES += \
-    $(DEVICE_PATH)/configs/init/skip_mount.cfg:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/config/skip_mount.cfg \
     $(DEVICE_PATH)/rootdir/etc/fstab.j606l:$(TARGET_COPY_OUT_RAMDISK)/fstab.j606l \
     $(DEVICE_PATH)/rootdir/etc/fstab.j606l:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.j606l \
     $(DEVICE_PATH)/rootdir/etc/init.j606l.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.j606l.rc \
