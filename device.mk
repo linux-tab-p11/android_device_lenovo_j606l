@@ -43,7 +43,11 @@ PRODUCT_VENDOR_PROPERTIES += \
     debug.sf.ignore_hwc_physical_display_orientation=true \
     ro.surface_flinger.primary_display_orientation=ORIENTATION_270
 
-# Software security HALs (no TEE access from the mainline kernel yet)
+# Software security HALs (no TEE access from the mainline kernel yet).
+# KeyMint wants the boot patch level, as on Cuttlefish.
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.vendor.boot_security_patch=$(PLATFORM_SECURITY_PATCH)
+
 PRODUCT_PACKAGES += \
     android.hardware.security.keymint-service.nonsecure \
     com.android.hardware.gatekeeper.nonsecure
@@ -96,6 +100,7 @@ PRODUCT_COPY_FILES += \
 
 # Init: first stage fstab in the ramdisk, the rest on vendor
 PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/configs/init/skip_mount.cfg:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/config/skip_mount.cfg \
     $(DEVICE_PATH)/rootdir/etc/fstab.j606l:$(TARGET_COPY_OUT_RAMDISK)/fstab.j606l \
     $(DEVICE_PATH)/rootdir/etc/fstab.j606l:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.j606l \
     $(DEVICE_PATH)/rootdir/etc/init.j606l.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.j606l.rc \

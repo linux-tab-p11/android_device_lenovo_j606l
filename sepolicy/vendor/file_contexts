@@ -6,4 +6,5 @@
 /vendor/bin/set_udc\.sh          u:object_r:set_udc_exec:s0
 /vendor/bin/j606l-log\.sh        u:object_r:j606l_debug_exec:s0
 /vendor/bin/j606l-ct\.sh         u:object_r:j606l_debug_exec:s0
+/vendor/bin/hw/android\.hardware\.security\.keymint-service\.nonsecure u:object_r:hal_keymint_default_exec:s0
 /mnt/vendor/persist(/.*)?        u:object_r:persist_file:s0
