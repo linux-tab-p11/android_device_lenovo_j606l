@@ -7,4 +7,6 @@
 /vendor/bin/j606l-log\.sh        u:object_r:j606l_debug_exec:s0
 /vendor/bin/j606l-ct\.sh         u:object_r:j606l_debug_exec:s0
 /vendor/bin/hw/android\.hardware\.security\.keymint-service\.nonsecure u:object_r:hal_keymint_default_exec:s0
+/vendor/bin/hw/android\.hardware\.graphics\.allocator-service\.minigbm u:object_r:hal_graphics_allocator_default_exec:s0
+/vendor/lib(64)?/hw/mapper\.minigbm\.so u:object_r:same_process_hal_file:s0
 /mnt/vendor/persist(/.*)?        u:object_r:persist_file:s0

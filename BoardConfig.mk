@@ -88,6 +88,8 @@ BOARD_MESA3D_GALLIUM_DRIVERS := freedreno
 BOARD_MESA3D_VULKAN_DRIVERS := freedreno
 BOARD_GPU_DRIVERS := freedreno
 TARGET_USES_HWC2 := true
+# minigbm with its msm backend (Adreno, display on the msm DRM device)
+$(call soong_config_set,minigbm,platform,msm)
 
 # Wi-Fi: ath10k through nl80211, no vendor Wi-Fi HAL
 WPA_SUPPLICANT_VERSION := VER_0_8_X
