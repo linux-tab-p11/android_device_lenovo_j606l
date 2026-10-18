@@ -21,6 +21,19 @@ while [ $i -lt 120 ]; do
 		done > $D/bt-hal-kstack.txt 2>&1
 	fi
 	ls /sys/kernel/debug/bluetooth/hci0 > $D/bt-hci0.txt 2>&1
+	# Stacks of the processes that hold up the start of the framework (every 30 s)
+	if [ $((i % 6)) = 3 ]; then
+		for n in audioserver system_server; do
+			for p in $(pidof $n); do
+				echo "######## $n $p"
+				/system/bin/debuggerd -b $p
+			done
+		done > $D/stacks.txt 2>&1
+		for s in vendor.audio-hal-aidl vendor.audio-effect-hal-aidl; do
+			p=$(getprop init.svc_debug_pid.$s)
+			[ -n "$p" ] && { echo "######## $s $p"; /system/bin/debuggerd -b $p; }
+		done >> $D/stacks.txt 2>&1
+	fi
 	# Service crashes: tombstones and dropbox, if /data is mounted
 	mkdir -p $D/tombstones
 	cp /data/tombstones/tombstone_* /data/vendor/tombstones/*/* $D/tombstones/ 2>/dev/null
