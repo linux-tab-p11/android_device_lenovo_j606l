@@ -7,7 +7,9 @@ DEVICE_PATH := device/lenovo/j606l
 
 PRODUCT_SOONG_NAMESPACES += $(DEVICE_PATH)
 
-PRODUCT_SHIPPING_API_LEVEL := 29
+# Not the tablet's real launch level (29): with 28-30 libprocessgroup loads
+# cgroups with schedtune, which mainline kernels do not have
+PRODUCT_SHIPPING_API_LEVEL := 34
 PRODUCT_AAPT_CONFIG := normal large xlarge
 PRODUCT_AAPT_PREF_CONFIG := xhdpi
 
