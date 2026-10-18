@@ -24,6 +24,12 @@ on post-fs
 on late-fs
     mount_all /vendor/etc/fstab.${ro.hardware} --late
 
+on post-fs-data && property:ro.debuggable=1
+    # Development: "adb root" without the Developer options switch, which
+    # adbroot_service reads from this file (debuggable builds only)
+    mkdir /data/adbroot 0700 root root
+    write /data/adbroot/enabled 1
+
 on post-fs-data
     mkdir /data/vendor/wifi 0770 wifi wifi
     mkdir /data/vendor/wifi/wpa 0770 wifi wifi
