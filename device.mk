@@ -61,10 +61,16 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     com.android.hardware.audio
 
-# The reference effects HAL aborts without its configuration, and init then
-# kills the whole audio APEX (and audioserver) in a loop
+# The reference HAL creates its modules from the audio policy configuration
+# and the effects HAL aborts without its own: without them audioserver waits
+# forever and system_server is killed by its watchdog in AudioService.
+# Configuration taken from Cuttlefish (same HAL), without Bluetooth audio.
+# TODO: our own HAL on top of the ALSA UCM profile used on Linux.
+$(call inherit-product, frameworks/av/services/audiopolicy/audio_policy_config_vendor_1.mk)
 PRODUCT_COPY_FILES += \
-    hardware/interfaces/audio/aidl/default/audio_effects_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects_config.xml
+    hardware/interfaces/audio/aidl/default/audio_effects_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects_config.xml \
+    $(DEVICE_PATH)/configs/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_configuration.xml \
+    $(DEVICE_PATH)/configs/audio/primary_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/primary_audio_policy_configuration.xml
 
 # Wi-Fi (ath10k, nl80211)
 PRODUCT_PACKAGES += \
