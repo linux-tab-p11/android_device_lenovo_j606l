@@ -31,7 +31,9 @@ fi
 for d in /dev/dri/renderD*; do
 	[ -e $d ] && true < $d
 done
-# Android does not use the framebuffer console: unbind it from the display
+# Android does not use the framebuffer console: unbind it from the display.
+# DEBUG: kept for now, to read the kernel and init messages on the screen
+[ "$(getprop vendor.j606l.keep_console)" = 0 ] &&
 for v in /sys/class/vtconsole/vtcon*; do
 	grep -q "frame buffer" $v/name 2>/dev/null && echo 0 > $v/bind
 done

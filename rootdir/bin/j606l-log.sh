@@ -21,7 +21,13 @@ while [ $i -lt 120 ]; do
 		done > $D/bt-hal-kstack.txt 2>&1
 	fi
 	ls /sys/kernel/debug/bluetooth/hci0 > $D/bt-hci0.txt 2>&1
+	# Service crashes: tombstones and dropbox, if /data is mounted
+	mkdir -p $D/tombstones
+	cp /data/tombstones/tombstone_* /data/vendor/tombstones/*/* $D/tombstones/ 2>/dev/null
+	ls -la /data /data/system /data/tombstones > $D/data-ls.txt 2>&1
 	echo $i > $D/count
+	# Survives a forced power off too
+	sync
 	# copy readable from adb (adb pull /data/local/tmp/j606l-log)
 	if [ -d /data/local/tmp ]; then
 		mkdir -p /data/local/tmp/j606l-log

@@ -2,6 +2,10 @@
 
 import /vendor/etc/init/hw/init.j606l.usb.rc
 
+on init
+    # DEBUG: log collection from the start (/metadata is mounted by the first stage)
+    start j606l_log
+
 on early-fs
     start vold
     # Lenovo's persist partition (factory Bluetooth address), read only
@@ -85,9 +89,6 @@ service j606l_log /vendor/bin/j606l-log.sh
     group root system log
     disabled
     oneshot
-
-on post-fs && property:ro.debuggable=1
-    start j606l_log
 
 # Linux container (Alpine) in /data/ct/alpine: setprop vendor.j606l.ct start|stop
 service j606l_ct /vendor/bin/j606l-ct.sh
