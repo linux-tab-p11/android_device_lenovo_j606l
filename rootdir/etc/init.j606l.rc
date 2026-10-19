@@ -35,8 +35,18 @@ on post-fs-data
     mkdir /data/vendor/wifi/wpa 0770 wifi wifi
     mkdir /data/vendor/wifi/wpa/sockets 0770 wifi wifi
     write /sys/class/firmware/timeout 1
+    # tqftpserv's directory for the files the modem writes
+    mkdir /data/vendor/tmp 0770 root system
+    mkdir /data/vendor/tmp/tqftpserv 0770 root system
+    # Modem and Bluetooth HAL in the order the WCN3990 needs
+    start j606l_wlan
+
+on property:vendor.j606l.modem=start
     start tqftpserv
     start rmtfs
+
+on property:vendor.j606l.bt=start
+    start vendor.bluetooth-default
 
 on init
     write /sys/block/zram0/comp_algorithm lz4
@@ -72,6 +82,7 @@ service tqftpserv /vendor/bin/tqftpserv
     group system
     disabled
     oneshot
+    stdio_to_kmsg
 
 service rmtfs /vendor/bin/rmtfs -o /dev/block/by-name -P -r -s
     class core
@@ -79,6 +90,25 @@ service rmtfs /vendor/bin/rmtfs -o /dev/block/by-name -P -r -s
     group system
     disabled
     oneshot
+    stdio_to_kmsg
+
+# Starts the modem, then the Bluetooth HAL once wlan0 is up (j606l-wlan.sh)
+service j606l_wlan /vendor/bin/j606l-wlan.sh
+    user root
+    group root system
+    disabled
+    oneshot
+
+# The reference Bluetooth HAL, held back until j606l-wlan.sh starts it: this
+# file is imported by init.rc, so it is parsed before the HAL's own .rc, whose
+# duplicate definition init then ignores
+service vendor.bluetooth-default /vendor/bin/hw/android.hardware.bluetooth-service.default
+    class hal
+    capabilities BLOCK_SUSPEND NET_ADMIN SYS_NICE
+    user bluetooth
+    group bluetooth
+    task_profiles HighPerformance
+    disabled
 
 # Factory Bluetooth address: without it hci0 stays "unconfigured"
 service set_bdaddr /vendor/bin/set_bdaddr.sh

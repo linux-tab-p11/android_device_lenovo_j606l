@@ -129,6 +129,7 @@ PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/rootdir/bin/j606l-hw.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-hw.sh \
     $(DEVICE_PATH)/rootdir/bin/set_udc.sh:$(TARGET_COPY_OUT_VENDOR)/bin/set_udc.sh \
     $(DEVICE_PATH)/rootdir/bin/set_bdaddr.sh:$(TARGET_COPY_OUT_VENDOR)/bin/set_bdaddr.sh \
+    $(DEVICE_PATH)/rootdir/bin/j606l-wlan.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-wlan.sh \
     $(DEVICE_PATH)/rootdir/bin/j606l-log.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-log.sh \
     $(DEVICE_PATH)/rootdir/bin/j606l-ct.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-ct.sh
 
