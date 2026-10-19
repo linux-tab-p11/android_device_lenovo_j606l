@@ -10,6 +10,10 @@ PRODUCT_SOONG_NAMESPACES += $(DEVICE_PATH)
 # Not the tablet's real launch level (29): with 28-30 libprocessgroup loads
 # cgroups with schedtune, which mainline kernels do not have
 PRODUCT_SHIPPING_API_LEVEL := 34
+
+# Dalvik heap for 4 GB of RAM: without it the default 16 MB limit makes
+# system_server die of OutOfMemoryError during boot
+$(call inherit-product, frameworks/native/build/phone-xhdpi-4096-dalvik-heap.mk)
 PRODUCT_AAPT_CONFIG := normal large xlarge
 PRODUCT_AAPT_PREF_CONFIG := xhdpi
 
