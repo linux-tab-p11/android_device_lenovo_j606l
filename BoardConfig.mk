@@ -81,8 +81,11 @@ TARGET_COPY_OUT_SYSTEM_EXT := system/system_ext
 TARGET_COPY_OUT_VENDOR := vendor
 TARGET_COPY_OUT_ODM := vendor/odm
 
-# Graphics: Mesa with freedreno (Adreno 610), Vulkan turnip. Not used yet:
-# needs upstream Mesa in external/mesa3d (see device.mk)
+# Graphics: upstream Mesa in external/mesa (its android/Android.mk runs
+# meson inside the build) with freedreno (Adreno 610) and Vulkan turnip.
+# The AOSP external/mesa3d has no freedreno. The build host needs meson
+# >= 1.4, ninja, bison, flex and glslangValidator >= 12.2 in /usr/bin or
+# /usr/local/bin.
 BOARD_MESA3D_USES_MESON_BUILD := true
 BOARD_MESA3D_GALLIUM_DRIVERS := freedreno
 BOARD_MESA3D_VULKAN_DRIVERS := freedreno

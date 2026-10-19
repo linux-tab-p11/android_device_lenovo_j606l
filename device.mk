@@ -23,22 +23,22 @@ PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
 # Dynamic partitions (our own logical partitions, see fstab.j606l)
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
-# Graphics: drm_hwcomposer and minigbm.
-# TEMPORARY: GLES through ANGLE on SwiftShader (software Vulkan), because the
-# AOSP external/mesa3d only carries gfxstream: Mesa freedreno needs upstream
-# Mesa with its Android meson integration (next step).
+# Graphics: Mesa freedreno (GLES) and turnip (Vulkan) on the Adreno 610,
+# display through drm_hwcomposer, buffers from minigbm. Mesa is upstream Mesa
+# built with its Android meson integration (see BoardConfig.mk).
 PRODUCT_PACKAGES += \
-    libEGL_angle \
-    libGLESv1_CM_angle \
-    libGLESv2_angle \
-    vulkan.pastel \
+    libEGL_mesa \
+    libGLESv1_CM_mesa \
+    libGLESv2_mesa \
+    libgallium_dri \
+    vulkan.freedreno \
     android.hardware.composer.hwc3-service.drm \
     android.hardware.graphics.allocator-service.minigbm \
     mapper.minigbm
 
 PRODUCT_VENDOR_PROPERTIES += \
-    ro.hardware.egl=angle \
-    ro.hardware.vulkan=pastel \
+    ro.hardware.egl=mesa \
+    ro.hardware.vulkan=freedreno \
     ro.hardware.gralloc=minigbm \
     ro.opengles.version=196610 \
     vendor.hwc.drm.device=/dev/dri/card1 \
