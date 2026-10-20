@@ -90,6 +90,16 @@ PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/configs/audio/primary_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/primary_audio_policy_configuration.xml \
     frameworks/av/services/audiopolicy/config/bluetooth_with_le_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/bluetooth_with_le_audio_policy_configuration_7_0.xml
 
+# Media: the software codecs (no hardware decoder yet). Their store is an AIDL
+# service, which Codec2 only looks for with the AIDL HAL selected: otherwise it
+# asks hwservicemanager, absent here, and apps only get the in-process AAC.
+PRODUCT_VENDOR_PROPERTIES += media.c2.hal.selection?=aidl
+
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/configs/media/media_codecs.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs.xml \
+    frameworks/av/media/libstagefright/data/media_codecs_google_c2_audio.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_c2_audio.xml \
+    frameworks/av/media/libstagefright/data/media_codecs_google_c2_video.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_c2_video.xml
+
 # Display: brightness map of the built-in panel (port 0) and its minimum
 PRODUCT_PACKAGES += \
     FrameworksResJ606l

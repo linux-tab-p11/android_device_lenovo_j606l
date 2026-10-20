@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Only the software Codec2 components of the media.swcodec APEX: the
+    framework lists no codec that the device does not declare here, and
+    without this file apps find no video decoder at all.
+-->
+<MediaCodecs>
+    <Include href="media_codecs_google_c2_audio.xml" />
+    <Include href="media_codecs_google_c2_video.xml" />
+</MediaCodecs>
