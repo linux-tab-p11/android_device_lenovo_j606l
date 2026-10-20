@@ -34,6 +34,7 @@ PRODUCT_PACKAGES += \
     vulkan.freedreno \
     android.hardware.composer.hwc3-service.drm \
     android.hardware.graphics.allocator-service.minigbm \
+    android.hardware.light-service.lineage \
     mapper.minigbm
 
 PRODUCT_VENDOR_PROPERTIES += \

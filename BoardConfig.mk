@@ -91,6 +91,10 @@ BOARD_MESA3D_GALLIUM_DRIVERS := freedreno
 BOARD_MESA3D_VULKAN_DRIVERS := freedreno
 BOARD_GPU_DRIVERS := freedreno
 TARGET_USES_HWC2 := true
+# Lights: the backlight is /sys/class/backlight/sgm37604a, a name the
+# Lineage light HAL does not list, so let it scan the class
+$(call soong_config_set_bool,lineagelight,scan_for_backlight_devices,true)
+
 # minigbm with its msm backend (Adreno, display on the msm DRM device)
 $(call soong_config_set,minigbm,platform,msm)
 

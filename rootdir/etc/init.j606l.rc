@@ -58,6 +58,9 @@ on init
     write /dev/cpuset/top-app/cpus 0-7
 
 on boot
+    # Backlight, for the light HAL (runs as system)
+    chown system system /sys/class/backlight/sgm37604a/brightness
+    chown system system /sys/class/backlight/sgm37604a/max_brightness
     # No power HAL boosts the foreground app: with EAS its bursty UI and
     # render threads stay on the little cores. A 50% utilization floor for
     # top-app sends them to the big cores while they run.
