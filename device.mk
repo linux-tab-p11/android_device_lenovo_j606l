@@ -79,6 +79,10 @@ PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/configs/audio/primary_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/primary_audio_policy_configuration.xml \
     frameworks/av/services/audiopolicy/config/bluetooth_with_le_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/bluetooth_with_le_audio_policy_configuration_7_0.xml
 
+# Display: brightness map of the built-in panel (port 0)
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/configs/display/display_port_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/displayconfig/display_port_0.xml
+
 # Wi-Fi (ath10k, nl80211)
 PRODUCT_PACKAGES += \
     wpa_supplicant \
