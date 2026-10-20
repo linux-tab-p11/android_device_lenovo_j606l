@@ -35,6 +35,7 @@ PRODUCT_PACKAGES += \
     android.hardware.composer.hwc3-service.drm \
     android.hardware.graphics.allocator-service.minigbm \
     android.hardware.light-service.lineage \
+    android.hardware.vibrator-service.j606l \
     mapper.minigbm
 
 PRODUCT_VENDOR_PROPERTIES += \
