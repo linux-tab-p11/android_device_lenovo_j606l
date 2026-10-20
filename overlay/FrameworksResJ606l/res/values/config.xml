@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Lowest brightness of the slider and of the brightness keys, as a
+        backlight fraction: 2/255 after the light HAL's 8-bit conversion,
+        about 0.8% of the LED current. The default (10/255, 3.5%) leaves the
+        lower half of the perceptual slider almost flat. Keep it in sync with
+        the first point of displayconfig/display_port_0.xml.
+    -->
+    <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.008</item>
+    <!-- The float minimum is only used together with a valid float maximum -->
+    <item name="config_screenBrightnessSettingMaximumFloat" format="float" type="dimen">1.0</item>
+</resources>

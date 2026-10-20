@@ -2,16 +2,17 @@
 <!--
     Built-in panel. Without a brightness map the framework maps brightness
     0.0 to backlight 0.0, which turns the SGM37604A off: start the map at
-    the setting minimum (config_screenBrightnessSettingMinimum, 10/255), so
-    that the bottom of the slider and of the brightness keys is the dimmest
-    lit level. Nits assume the 400 nit panel scales linearly.
+    the setting minimum (config_screenBrightnessSettingMinimumFloat in the
+    FrameworksResJ606l overlay), so that the bottom of the slider and of the
+    brightness keys is the dimmest lit level. Nits assume the 400 nit panel
+    scales linearly.
 -->
 <displayConfiguration>
     <name>Lenovo Tab P11 panel</name>
     <screenBrightnessMap>
         <point>
-            <value>0.035433073</value>
-            <nits>14.2</nits>
+            <value>0.008</value>
+            <nits>3.2</nits>
         </point>
         <point>
             <value>1.0</value>
