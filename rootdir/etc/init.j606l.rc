@@ -114,6 +114,16 @@ service j606l_wlan /vendor/bin/j606l-wlan.sh
     disabled
     oneshot
 
+# The V4L2 Codec2 HAL, with the camera group of the Venus video nodes (the
+# same name as its own .rc, which init then ignores)
+service android-hardware-media-c2-v4l2-hal /vendor/bin/hw/android.hardware.media.c2-service-v4l2
+    class hal
+    user media
+    group mediadrm drmrpc camera
+    ioprio rt 4
+    task_profiles ProcessCapacityHigh
+    setenv MESA_GLSL_CACHE_DISABLE 1
+
 # The reference Bluetooth HAL, held back until j606l-wlan.sh starts it: this
 # file is imported by init.rc, so it is parsed before the HAL's own .rc, whose
 # duplicate definition init then ignores

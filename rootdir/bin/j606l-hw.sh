@@ -7,9 +7,16 @@ for r in /sys/class/remoteproc/*; do
 		[ "$(cat $r/state)" = running ] || echo start > $r/state ;;
 	esac
 done
+# The V4L2 codec2 looks for codecs only among /dev/video0 to video9, which
+# CAMSS (12 nodes) has already taken: unbind it while Venus binds, so that
+# Venus gets video0 and video1
 V=/sys/bus/platform/drivers/qcom-venus
-[ -d $V ] && [ ! -e $V/5a00000.video-codec ] &&
+C=/sys/bus/platform/drivers/qcom-camss
+if [ -d $V ] && [ ! -e $V/5a00000.video-codec ]; then
+	[ -e $C/5c11000.camss ] && echo 5c11000.camss > $C/unbind 2>/dev/null
 	echo 5a00000.video-codec > $V/bind 2>/dev/null
+	[ -d $C ] && echo 5c11000.camss > $C/bind 2>/dev/null
+fi
 I=/sys/bus/platform/drivers/ipa
 [ -d $I ] && [ ! -e $I/5840000.ipa ] &&
 	echo 5840000.ipa > $I/bind 2>/dev/null
