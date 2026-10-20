@@ -72,6 +72,12 @@ PRODUCT_PACKAGES += \
     tinypcminfo.vendor \
     tinyplay.vendor
 
+# The ALSA buffer defaults to the HAL's own size, which leaves the DSP 35 ms
+# of margin over a 4096 frame write: under CPU load (software video decode)
+# the stream underruns and never catches up. Make the periods twice as long.
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.hardware.audio.tinyalsa.period_size_multiplier=2
+
 # The reference HAL creates its modules from the audio policy configuration
 # and the effects HAL aborts without its own: without them audioserver waits
 # forever and system_server is killed by its watchdog in AudioService.
