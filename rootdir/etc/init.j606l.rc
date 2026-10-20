@@ -40,6 +40,9 @@ on post-fs-data
     mkdir /data/vendor/tmp/tqftpserv 0770 root system
     # Modem and Bluetooth HAL in the order the WCN3990 needs
     start j606l_wlan
+    # Mixer routes of the sound card (j606l-audio.sh)
+    mkdir /data/vendor/j606l-audio 0755 audioserver audio
+    start j606l_audio
 
 on property:vendor.j606l.modem=start
     start tqftpserv
@@ -91,6 +94,15 @@ service rmtfs /vendor/bin/rmtfs -o /dev/block/by-name -P -r -s
     class core
     user root
     group system
+    disabled
+    oneshot
+    stdio_to_kmsg
+
+# Mixer routes of the speakers and microphones, set once the sound card is
+# there; the state they leave is dumped in /data/vendor/j606l-audio
+service j606l_audio /vendor/bin/j606l-audio.sh
+    user audioserver
+    group audio
     disabled
     oneshot
     stdio_to_kmsg

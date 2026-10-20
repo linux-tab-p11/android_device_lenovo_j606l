@@ -63,9 +63,14 @@ PRODUCT_PACKAGES += \
     android.hardware.power-service.example \
     android.hardware.health-service.example
 
-# Audio: AIDL reference HAL until ours on top of the UCM profile is written
+# Audio: the AIDL reference HAL plays and records on the ALSA PCMs; the mixer
+# routes of the UCM profile are set once at boot by j606l-audio.sh (tinymix)
 PRODUCT_PACKAGES += \
-    com.android.hardware.audio
+    com.android.hardware.audio \
+    tinycap.vendor \
+    tinymix.vendor \
+    tinypcminfo.vendor \
+    tinyplay.vendor
 
 # The reference HAL creates its modules from the audio policy configuration
 # and the effects HAL aborts without its own: without them audioserver waits
@@ -135,6 +140,7 @@ PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/rootdir/etc/init.j606l.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.j606l.rc \
     $(DEVICE_PATH)/rootdir/etc/init.j606l.usb.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.j606l.usb.rc \
     $(DEVICE_PATH)/rootdir/etc/ueventd.j606l.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc \
+    $(DEVICE_PATH)/rootdir/bin/j606l-audio.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-audio.sh \
     $(DEVICE_PATH)/rootdir/bin/j606l-hw.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-hw.sh \
     $(DEVICE_PATH)/rootdir/bin/set_udc.sh:$(TARGET_COPY_OUT_VENDOR)/bin/set_udc.sh \
     $(DEVICE_PATH)/rootdir/bin/set_bdaddr.sh:$(TARGET_COPY_OUT_VENDOR)/bin/set_bdaddr.sh \

@@ -4,6 +4,7 @@
 /vendor/bin/j606l-bdaddr         u:object_r:set_bdaddr_exec:s0
 /vendor/bin/j606l-hw\.sh         u:object_r:j606l_hw_exec:s0
 /vendor/bin/j606l-wlan\.sh       u:object_r:j606l_hw_exec:s0
+/vendor/bin/j606l-audio\.sh      u:object_r:j606l_hw_exec:s0
 /vendor/bin/set_udc\.sh          u:object_r:set_udc_exec:s0
 /vendor/bin/j606l-log\.sh        u:object_r:j606l_debug_exec:s0
 /vendor/bin/j606l-ct\.sh         u:object_r:j606l_debug_exec:s0

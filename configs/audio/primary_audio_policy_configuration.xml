@@ -83,7 +83,9 @@
             </gains>
         </devicePort>
 
-        <devicePort tagName="Built-In Mic" type="AUDIO_DEVICE_IN_BUILTIN_MIC" address="bottom" role="source">
+        <!-- The reference HAL opens the ALSA card and device of the address: the
+             microphones are on MultiMedia3, PCM 2 (the speakers on the default 0) -->
+        <devicePort tagName="Built-In Mic" type="AUDIO_DEVICE_IN_BUILTIN_MIC" address="CARD_0_DEV_2" role="source">
         </devicePort>
         <devicePort tagName="Telephony Rx" type="AUDIO_DEVICE_IN_TELEPHONY_RX" role="source">
         </devicePort>
