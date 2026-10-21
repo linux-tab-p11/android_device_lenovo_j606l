@@ -43,6 +43,10 @@ on post-fs-data
     # Mixer routes of the sound card (j606l-audio.sh)
     mkdir /data/vendor/j606l-audio 0755 audioserver audio
     start j606l_audio
+    # The time, from the read-only RTC and an offset kept in /data (j606l-rtc.sh)
+    mkdir /data/vendor/rtc 0700 system system
+    exec - root system -- /vendor/bin/j606l-rtc.sh restore
+    start j606l_rtc
 
 on property:vendor.j606l.modem=start
     start tqftpserv
@@ -97,6 +101,15 @@ service rmtfs /vendor/bin/rmtfs -o /dev/block/by-name -P -r -s
     disabled
     oneshot
     stdio_to_kmsg
+
+# Keeps the offset between the RTC and the system time up to date
+service j606l_rtc /vendor/bin/j606l-rtc.sh watch
+    user system
+    group system
+    disabled
+
+on shutdown
+    exec - system system -- /vendor/bin/j606l-rtc.sh save
 
 # Mixer routes of the speakers and microphones, set once the sound card is
 # there; the state they leave is dumped in /data/vendor/j606l-audio
