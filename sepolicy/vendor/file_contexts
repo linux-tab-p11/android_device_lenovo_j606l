@@ -8,6 +8,7 @@
 /vendor/bin/j606l-rtc\.sh        u:object_r:j606l_hw_exec:s0
 /vendor/bin/set_udc\.sh          u:object_r:set_udc_exec:s0
 /vendor/bin/j606l-log\.sh        u:object_r:j606l_debug_exec:s0
+/vendor/bin/j606l-pm\.sh         u:object_r:j606l_debug_exec:s0
 /vendor/bin/j606l-ct\.sh         u:object_r:j606l_debug_exec:s0
 /vendor/bin/hw/android\.hardware\.security\.keymint-service\.nonsecure u:object_r:hal_keymint_default_exec:s0
 /vendor/bin/hw/android\.hardware\.graphics\.allocator-service\.minigbm u:object_r:hal_graphics_allocator_default_exec:s0

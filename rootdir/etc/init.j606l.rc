@@ -57,8 +57,6 @@ on property:vendor.j606l.bt=start
 
 on init
     write /sys/block/zram0/comp_algorithm lz4
-    # No suspend until it is verified on Android
-    write /sys/power/wake_lock j606l
     write /dev/cpuset/foreground/cpus 0-7
     write /dev/cpuset/background/cpus 0-7
     write /dev/cpuset/system-background/cpus 0-7
@@ -171,12 +169,39 @@ service j606l_log /vendor/bin/j606l-log.sh
     disabled
     oneshot
 
+# Debug: sleep statistics in /data/local/tmp/j606l-pm.txt
+service j606l_pm /vendor/bin/j606l-pm.sh
+    user root
+    group root
+    disabled
+    oneshot
+
+on property:vendor.j606l.pmdump=1
+    start j606l_pm
+    setprop vendor.j606l.pmdump 0
+
+service j606l_pmcmd /vendor/bin/j606l-pm.sh ${vendor.j606l.pmcmd}
+    user root
+    group root
+    disabled
+    oneshot
+
+on property:vendor.j606l.pmcmd=*
+    start j606l_pmcmd
+
 # Linux container (Alpine) in /data/ct/alpine: setprop vendor.j606l.ct start|stop
 service j606l_ct /vendor/bin/j606l-ct.sh
     user root
     group root
     disabled
     oneshot
+
+# Debug: setprop vendor.j606l.nosuspend 1 keeps the system awake
+on property:vendor.j606l.nosuspend=1
+    write /sys/power/wake_lock j606l
+
+on property:vendor.j606l.nosuspend=0
+    write /sys/power/wake_unlock j606l
 
 on property:vendor.j606l.ct=start
     start j606l_ct
