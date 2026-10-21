@@ -15,6 +15,14 @@ adsp-stop) rproc adsp stop; exit ;;
 adsp-start) rproc adsp start; exit ;;
 cdsp-stop) rproc cdsp stop; exit ;;
 cdsp-start) rproc cdsp start; exit ;;
+quiet-emul-*)
+	# Emulated temperature of the quiet-therm zone in m°C, 0 to clear it
+	for z in /sys/class/thermal/thermal_zone*; do
+		case "$(cat $z/type)" in
+		quiet-therm*) echo ${1#quiet-emul-} > $z/emul_temp ;;
+		esac
+	done
+	exit ;;
 esac
 
 {
