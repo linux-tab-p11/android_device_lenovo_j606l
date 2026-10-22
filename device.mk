@@ -179,7 +179,13 @@ PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/rootdir/bin/set_bdaddr.sh:$(TARGET_COPY_OUT_VENDOR)/bin/set_bdaddr.sh \
     $(DEVICE_PATH)/rootdir/bin/j606l-wlan.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-wlan.sh \
     $(DEVICE_PATH)/rootdir/bin/j606l-log.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-log.sh \
-    $(DEVICE_PATH)/rootdir/bin/j606l-ct.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-ct.sh
+    $(DEVICE_PATH)/rootdir/bin/j606l-ct.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-ct.sh \
+    $(DEVICE_PATH)/rootdir/bin/j606l-sensors.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-sensors.sh \
+    $(DEVICE_PATH)/configs/sensors/sns_reg_config:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/sns_reg_config
+
+# Server of the files of the ADSP sensor hub (hexagonrpc/)
+PRODUCT_PACKAGES += \
+    hexagonrpcd
 
 # Memory: zram, no ashmem device on mainline (memfd)
 PRODUCT_VENDOR_PROPERTIES += \

@@ -47,6 +47,10 @@ on post-fs-data
     mkdir /data/vendor/rtc 0700 system system
     exec - root system -- /vendor/bin/j606l-rtc.sh restore
     start j606l_rtc
+    # Files of the ADSP sensor hub (j606l-sensors.sh); init restarts it
+    # until /dev/fastrpc-adsp is there
+    mkdir /data/vendor/hexagonrpc 0700 root root
+    start j606l_sensors
 
 on property:vendor.j606l.modem=start
     start tqftpserv
@@ -98,6 +102,14 @@ service rmtfs /vendor/bin/rmtfs -o /dev/block/by-name -P -r -s
     group system
     disabled
     oneshot
+    stdio_to_kmsg
+
+# Files of the ADSP sensor hub over FastRPC: without them the ADSP never
+# power collapses (j606l-sensors.sh)
+service j606l_sensors /vendor/bin/j606l-sensors.sh
+    user root
+    group root system
+    disabled
     stdio_to_kmsg
 
 # Keeps the offset between the RTC and the system time up to date

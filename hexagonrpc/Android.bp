@@ -1,0 +1,52 @@
+// hexagonrpcd from https://github.com/linux-msm/hexagonrpc (commit da7a374,
+// GPL-3.0, see COPYING): serves the files of the ADSP sensor hub (registry,
+// sns_reg.conf, socinfo) over FastRPC. Without it the SSC on the ADSP waits
+// for them forever and the ADSP never power collapses.
+
+cc_defaults {
+    name: "hexagonrpc_j606l_defaults",
+    cflags: [
+        "-Wall",
+        "-Wno-unused-parameter",
+        "-Wno-error",
+    ],
+    local_include_dirs: ["include"],
+    vendor: true,
+}
+
+cc_library_static {
+    name: "libhexagonrpc_j606l",
+    defaults: ["hexagonrpc_j606l_defaults"],
+    srcs: [
+        "libhexagonrpc/error.c",
+        "libhexagonrpc/handle.c",
+        "libhexagonrpc/hexagonrpc.c",
+        "libhexagonrpc/interface/remotectl.c",
+        "libhexagonrpc/session.c",
+    ],
+    export_include_dirs: ["include"],
+}
+
+cc_binary {
+    name: "hexagonrpcd",
+    defaults: ["hexagonrpc_j606l_defaults"],
+    srcs: [
+        "hexagonrpcd/apps_mem.c",
+        "hexagonrpcd/apps_std.c",
+        "hexagonrpcd/interface/adsp_default_listener.c",
+        "hexagonrpcd/interface/adsp_listener.c",
+        "hexagonrpcd/interface/apps_mem.c",
+        "hexagonrpcd/interface/apps_std.c",
+        "hexagonrpcd/hexagonfs.c",
+        "hexagonrpcd/hexagonfs_mapped.c",
+        "hexagonrpcd/hexagonfs_plat_subtype_name.c",
+        "hexagonrpcd/hexagonfs_virt_dir.c",
+        "hexagonrpcd/iobuffer.c",
+        "hexagonrpcd/listener.c",
+        "hexagonrpcd/localctl.c",
+        "hexagonrpcd/rpcd.c",
+        "hexagonrpcd/rpcd_builder.c",
+    ],
+    local_include_dirs: ["hexagonrpcd"],
+    static_libs: ["libhexagonrpc_j606l"],
+}
