@@ -10,6 +10,13 @@
     <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.008</item>
     <!-- The float minimum is only used together with a valid float maximum -->
     <item name="config_screenBrightnessSettingMaximumFloat" format="float" type="dimen">1.0</item>
+    <!--
+        The device has no navigation keys: without this the window manager
+        reports no navigation bar for the display, SystemUI flags it as
+        disabled and Launcher3 destroys the taskbar (no navigation bar, and
+        nowhere for minimized desktop windows and bubbles to go)
+    -->
+    <bool name="config_showNavigationBar">true</bool>
     <!-- Turn the screen on when a cable is plugged in or out, as the stock firmware does -->
     <bool name="config_unplugTurnsOnScreen">true</bool>
 </resources>
