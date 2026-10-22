@@ -10,4 +10,6 @@
     <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.008</item>
     <!-- The float minimum is only used together with a valid float maximum -->
     <item name="config_screenBrightnessSettingMaximumFloat" format="float" type="dimen">1.0</item>
+    <!-- Turn the screen on when a cable is plugged in or out, as the stock firmware does -->
+    <bool name="config_unplugTurnsOnScreen">true</bool>
 </resources>
