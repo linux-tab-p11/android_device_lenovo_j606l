@@ -89,6 +89,8 @@ TARGET_COPY_OUT_ODM := vendor/odm
 BOARD_MESA3D_USES_MESON_BUILD := true
 BOARD_MESA3D_GALLIUM_DRIVERS := freedreno
 BOARD_MESA3D_VULKAN_DRIVERS := freedreno
+# HWUI on Vulkan (ro.hwui.use_vulkan): see device.mk for the 1.1 caveat
+TARGET_USES_VULKAN := true
 BOARD_GPU_DRIVERS := freedreno
 TARGET_USES_HWC2 := true
 # Lights: the backlight is /sys/class/backlight/sgm37604a, a name the

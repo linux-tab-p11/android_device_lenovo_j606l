@@ -49,6 +49,20 @@ PRODUCT_VENDOR_PROPERTIES += \
     debug.sf.ignore_hwc_physical_display_orientation=true \
     ro.surface_flinger.primary_display_orientation=ORIENTATION_270
 
+# Vulkan 1.1 for the UI (HWUI on Skia/Vulkan): with the GPU composing every
+# frame it is steadier than GL (Settings scroll: 3% late frames against 10%).
+# Turnip declares 1.1 only with multiview, which the A610 (a6xx gen1 low) is
+# not known to have in hardware: "noconform" exposes it anyway. HWUI does not
+# use multiview; an app that does may render wrong until it is validated or
+# emulated in turnip. HWUI picks Vulkan from TARGET_USES_VULKAN (BoardConfig).
+PRODUCT_VENDOR_PROPERTIES += \
+    vendor.mesa.tu.debug=noconform
+
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.vulkan.level-0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.level.xml \
+    frameworks/native/data/etc/android.hardware.vulkan.version-1_1.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.version.xml \
+    frameworks/native/data/etc/android.hardware.vulkan.compute-0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.compute.xml
+
 # Software security HALs (no TEE access from the mainline kernel yet).
 # KeyMint wants the boot patch level, as on Cuttlefish.
 PRODUCT_VENDOR_PROPERTIES += \
