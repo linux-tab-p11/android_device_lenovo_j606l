@@ -70,18 +70,18 @@ on boot
     # Backlight, for the light HAL (runs as system)
     chown system system /sys/class/backlight/sgm37604a/brightness
     chown system system /sys/class/backlight/sgm37604a/max_brightness
-    # No power HAL boosts the foreground app: with EAS its bursty UI and
-    # render threads stay on the little cores. A 50% utilization floor for
-    # top-app sends them to the big cores while they run.
-    write /dev/cpuctl/top-app/cpu.uclamp.min 50
+    # The top-app uclamp floor is set by the power HAL (configs/powerhint.json):
+    # 50% while the user touches the screen, low otherwise
 
 on property:sys.boot_completed=1
+    # The power HAL parses powerhint.json at start but only applies it once
+    # this is set (no boosts during boot)
+    setprop vendor.powerhal.init 1
     # SM6115: 0-3 Cortex-A53 (silver), 4-7 Cortex-A73 (gold)
     write /dev/cpuset/foreground/cpus 0-6
     write /dev/cpuset/top-app/cpus 0-7
     write /dev/cpuset/background/cpus 0-1
     write /dev/cpuset/system-background/cpus 0-3
-    write /dev/cpuctl/top-app/cpu.uclamp.min 50
 
 on shutdown
     stop rmtfs

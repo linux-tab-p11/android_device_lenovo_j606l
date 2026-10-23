@@ -68,10 +68,29 @@ PRODUCT_PACKAGES += \
     android.hardware.security.keymint-service.nonsecure \
     com.android.hardware.gatekeeper.nonsecure
 
-# Power, health (battery from /sys/class/power_supply)
+# Health (battery from /sys/class/power_supply)
 PRODUCT_PACKAGES += \
-    android.hardware.power-service.example \
     android.hardware.health-service.example
+
+# Power HAL: Lineage's libperfmgr (the Pixel one) with a powerhint.json for
+# the SM6115: CPU/GPU minimum frequencies and the top-app uclamp floor are
+# raised on touch (INTERACTION), app launch and expensive rendering, and left
+# low otherwise. There is no display idle node for its interaction handler.
+PRODUCT_PACKAGES += \
+    android.hardware.power-service.lineage-libperfmgr \
+    libperfmgr
+
+PRODUCT_SOONG_NAMESPACES += \
+    hardware/google/interfaces \
+    hardware/google/pixel \
+    hardware/google/pixel/power-libperfmgr \
+    hardware/lineage/interfaces/power-libperfmgr
+
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/configs/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json
+
+PRODUCT_VENDOR_PROPERTIES += \
+    vendor.powerhal.disp.idle_support=false
 
 # Audio: the AIDL reference HAL plays and records on the ALSA PCMs; the mixer
 # routes of the UCM profile are set once at boot by j606l-audio.sh (tinymix)
