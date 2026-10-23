@@ -1,0 +1,28 @@
+turnip: no rasterization stream dynamic state with a single stream
+
+extendedDynamicState3RasterizationStream was exposed on every GPU but the
+A702, while devices with a single transform feedback stream (num_xfb_streams
+= 1: the A702 and the a6xx gen1 low, A605/A608/A610/A612) have no
+geometryStreams. Vulkan requires geometryStreams when that dynamic state is
+supported with VK_EXT_transform_feedback, so the A610 failed
+dEQP-VK.info.device_mandatory_features ("Mandatory feature geometryStreams
+not supported"). Tie the feature to the number of streams; no change on the
+A702. The same code is on Mesa main.
+
+Apply in external/mesa with: patch -p1 < this file
+---
+--- a/src/freedreno/vulkan/tu_device.cc
++++ b/src/freedreno/vulkan/tu_device.cc
+@@ -710,7 +710,11 @@
+    features->extendedDynamicState3AlphaToCoverageEnable = true;
+    features->extendedDynamicState3AlphaToOneEnable = true;
+    features->extendedDynamicState3DepthClipNegativeOneToOne = true;
+-   features->extendedDynamicState3RasterizationStream = !pdevice->info->props.is_a702;
++   /* Selecting the rasterization stream needs more than one stream, and
++    * Vulkan then requires geometryStreams too (a702, a6xx gen1 low)
++    */
++   features->extendedDynamicState3RasterizationStream =
++      pdevice->info->props.num_xfb_streams > 1;
+    features->extendedDynamicState3ConservativeRasterizationMode =
+       pdevice->vk.supported_extensions.EXT_conservative_rasterization;
+    features->extendedDynamicState3ExtraPrimitiveOverestimationSize =

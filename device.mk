@@ -68,14 +68,18 @@ PRODUCT_VENDOR_PROPERTIES += \
     debug.mesa.tu.autotune.flags=tune_small \
     debug.renderengine.backend=skiavkthreaded
 
-# Vulkan 1.1 for the UI (HWUI on Skia/Vulkan, TARGET_USES_VULKAN in
+# Vulkan for the UI (HWUI on Skia/Vulkan, TARGET_USES_VULKAN in
 # BoardConfig): with the GPU composing every frame it is steadier than GL
 # (Settings scroll: 3% late frames against 10%). The A610 has no hardware
 # multiview, which Vulkan 1.1 requires: turnip emulates it by replaying draws
 # per view (patches/external/mesa, backport of Mesa MR !43117).
+# turnip reports 1.3 with every level 1 feature. dEQP on Android's baseline
+# list (388619 tests): no failures apart from tessellation.invariance, which
+# Mesa's CI lists as flaky on a618/a660 too (2-8 of 192 fail per run, a
+# different set each time, the test alone passes).
 PRODUCT_COPY_FILES += \
-    frameworks/native/data/etc/android.hardware.vulkan.level-0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.level.xml \
-    frameworks/native/data/etc/android.hardware.vulkan.version-1_1.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.version.xml \
+    frameworks/native/data/etc/android.hardware.vulkan.level-1.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.level.xml \
+    frameworks/native/data/etc/android.hardware.vulkan.version-1_3.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.version.xml \
     frameworks/native/data/etc/android.hardware.vulkan.compute-0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.compute.xml
 
 # Software security HALs (no TEE access from the mainline kernel yet).
