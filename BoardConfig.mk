@@ -89,6 +89,8 @@ TARGET_COPY_OUT_ODM := vendor/odm
 BOARD_MESA3D_USES_MESON_BUILD := true
 BOARD_MESA3D_GALLIUM_DRIVERS := freedreno
 BOARD_MESA3D_VULKAN_DRIVERS := freedreno
+# Build actions have no network: never let meson download optional wraps
+BOARD_MESA3D_MESON_ARGS := --wrap-mode=nodownload
 # HWUI on Vulkan (ro.hwui.use_vulkan): see device.mk for the 1.1 caveat
 TARGET_USES_VULKAN := true
 BOARD_GPU_DRIVERS := freedreno

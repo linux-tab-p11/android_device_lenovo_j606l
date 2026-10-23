@@ -1,0 +1,998 @@
+turnip: software multiview on a6xx_gen1_low (backport to Mesa 26.2.5)
+
+Backport of Mesa MR !43117 (merged on main on 2026-09-23, will be in 26.3),
+commits b44e99a957d5, 81765de8f020, f5bf54ac837f and 82b868960e00:
+
+  ir3: Support load_view_index as a VS driver param
+  tu: Move down tu6_emit_empty_vs_params
+  tu: Implement software multiview via CPU draw duplication
+  tu: Enable VK_KHR_multiview and Vulkan 1.3 on all a6xx devices
+
+The A610 has no hardware multiview (the turnip path faults the GPU, checked
+with dEQP-VK.multiview.masks.*): draws are replayed once per view with the
+view index as a VS driver param and written to gl_Layer. Turnip then exposes
+Vulkan 1.3 on the A610 without TU_DEBUG=noconform.
+
+Changes from upstream: in ir3_nir_lower_driver_params_to_ubo.c only the new
+argument of ir3_get_driver_param_info() is kept (26.2.5 never moves VS driver
+params to the UBO), and the A702 commit of the MR (5106d00dd3dc) is not
+included.
+
+Apply in external/mesa with: patch -p1 < this file
+Build note: applying this makes the Android build reconfigure Mesa, and the
+build actions run without network: BoardConfig.mk passes
+--wrap-mode=nodownload to meson, or it would try to download optional
+dependencies of the freedreno debug tools (libarchive, libxml2) and fail.
+---
+diff -ruN a/src/freedreno/ir3/ir3_compiler_nir.c b/src/freedreno/ir3/ir3_compiler_nir.c
+--- a/src/freedreno/ir3/ir3_compiler_nir.c	2026-10-19 15:50:46.709060141 +0200
++++ b/src/freedreno/ir3/ir3_compiler_nir.c	2026-10-23 11:47:47.326503714 +0200
+@@ -3041,13 +3041,25 @@
+    case nir_intrinsic_load_base_instance:
+       dst[0] = create_driver_param(ctx, IR3_DP_VS(instid_base));
+       break;
+-   case nir_intrinsic_load_view_index:
+-      if (!ctx->view_index) {
+-         ctx->view_index =
+-            create_sysval_input(ctx, SYSTEM_VALUE_VIEW_INDEX, 0x1);
++   case nir_intrinsic_load_view_index: {
++      struct driver_param_info param_info;
++      /* Only the software-multiview path (no HW multiview) supplies the view
++       * index as a driver param.  On HW multiview devices load_view_index
++       * that survives to here (e.g. when the multipos optimization bails out
++       * and the hardware view-broadcast path is used) must read the
++       * SYSTEM_VALUE_VIEW_INDEX sysval instead.
++       */
++      if (ir3_get_driver_param_info(ctx->s, &ctx->so->key, intr, &param_info)) {
++         dst[0] = create_driver_param(ctx, param_info.offset);
++      } else {
++         if (!ctx->view_index) {
++            ctx->view_index =
++               create_sysval_input(ctx, SYSTEM_VALUE_VIEW_INDEX, 0x1);
++         }
++         dst[0] = ctx->view_index;
+       }
+-      dst[0] = ctx->view_index;
+       break;
++   }
+    case nir_intrinsic_load_vertex_id_zero_base:
+    case nir_intrinsic_load_vertex_id:
+       if (!ctx->vertex_id) {
+diff -ruN a/src/freedreno/ir3/ir3_nir.c b/src/freedreno/ir3/ir3_nir.c
+--- a/src/freedreno/ir3/ir3_nir.c	2026-10-19 15:50:46.709060141 +0200
++++ b/src/freedreno/ir3/ir3_nir.c	2026-10-23 11:47:47.326503714 +0200
+@@ -1722,7 +1722,9 @@
+ }
+ 
+ bool
+-ir3_get_driver_param_info(const nir_shader *shader, nir_intrinsic_instr *intr,
++ir3_get_driver_param_info(const nir_shader *shader,
++                          const struct ir3_shader_key *key,
++                          nir_intrinsic_instr *intr,
+                           struct driver_param_info *param_info)
+ {
+    param_info->extra_size = 0;
+@@ -1797,6 +1799,20 @@
+    case nir_intrinsic_load_alpha_to_coverage_enable_ir3:
+       param_info->offset = IR3_DP_FS(alpha_to_coverage_enable);
+       break;
++   case nir_intrinsic_load_view_index:
++      /* Report the driver-param offset for the software-multiview path
++       * (devices without HW multiview), where the view index is supplied as
++       * a VS driver param.
++       * Placed at dword 5 (view_index) to avoid being overwritten by
++       * CP_DRAW_INDIRECT_MULTI which zeroes dwords 0-3 at DST_OFF.
++       */
++      if (key && key->sw_multiview &&
++          (shader->info.stage == MESA_SHADER_VERTEX ||
++           shader->info.stage == MESA_SHADER_TESS_EVAL)) {
++         param_info->offset = IR3_DP_VS(view_index);
++         break;
++      }
++      return false;
+    default:
+       return false;
+    }
+@@ -1806,6 +1822,7 @@
+ 
+ uint32_t
+ ir3_nir_scan_driver_consts(struct ir3_compiler *compiler, nir_shader *shader,
++                           const struct ir3_shader_key *key,
+                            struct ir3_const_image_dims *image_dims)
+ {
+    uint32_t num_driver_params = 0;
+@@ -1846,7 +1863,7 @@
+             }
+ 
+             struct driver_param_info param_info;
+-            if (ir3_get_driver_param_info(shader, intr, &param_info)) {
++            if (ir3_get_driver_param_info(shader, key, intr, &param_info)) {
+                num_driver_params =
+                   MAX2(num_driver_params,
+                        param_info.offset + param_info.extra_size +
+@@ -1974,7 +1991,8 @@
+    unsigned ptrsz = ir3_pointer_size(compiler);
+ 
+    const_state->num_driver_params =
+-      ir3_nir_scan_driver_consts(compiler, nir, &const_state->image_dims);
++      ir3_nir_scan_driver_consts(compiler, nir, &v->key,
++                                 &const_state->image_dims);
+ 
+    if ((compiler->gen < 5) && (v->stream_output.num_outputs > 0)) {
+       const_state->num_driver_params =
+diff -ruN a/src/freedreno/ir3/ir3_nir.h b/src/freedreno/ir3/ir3_nir.h
+--- a/src/freedreno/ir3/ir3_nir.h	2026-10-19 15:50:46.709060141 +0200
++++ b/src/freedreno/ir3/ir3_nir.h	2026-10-23 11:47:47.326503714 +0200
+@@ -96,6 +96,7 @@
+ 
+ uint32_t ir3_nir_scan_driver_consts(struct ir3_compiler *compiler,
+                                     nir_shader *shader,
++                                    const struct ir3_shader_key *key,
+                                     struct ir3_const_image_dims *image_dims);
+ void ir3_alloc_driver_params(struct ir3_const_allocations *const_alloc,
+                              uint32_t *num_driver_params,
+@@ -149,6 +150,7 @@
+ };
+ 
+ bool ir3_get_driver_param_info(const nir_shader *shader,
++                               const struct ir3_shader_key *key,
+                                nir_intrinsic_instr *intr,
+                                struct driver_param_info *param_info);
+ 
+diff -ruN a/src/freedreno/ir3/ir3_shader.h b/src/freedreno/ir3/ir3_shader.h
+--- a/src/freedreno/ir3/ir3_shader.h	2026-10-19 15:50:46.713060191 +0200
++++ b/src/freedreno/ir3/ir3_shader.h	2026-10-23 11:47:47.326503714 +0200
+@@ -65,6 +65,10 @@
+    uint32_t instid_base;
+    uint32_t vtxcnt_max;
+    uint32_t is_indexed_draw;  /* Note: boolean, ie. 0 or ~0 */
++   /* For software multiview (draw duplication): view index loaded as a
++    * driver param when the hardware does not have native multiview.
++    */
++   uint32_t view_index;
+    /* user-clip-plane components, up to 8x vec4's: */
+    struct {
+       uint32_t x;
+@@ -72,7 +76,7 @@
+       uint32_t z;
+       uint32_t w;
+    } ucp[8];
+-   uint32_t __pad_37_39[3];
++   uint32_t __pad_38_39[2];
+ };
+ #define IR3_DP_VS(name) dword_offsetof(struct ir3_driver_params_vs, name)
+ 
+@@ -426,6 +430,14 @@
+           * enabled
+           */
+          unsigned force_dual_color_blend : 1;
++
++         /* Software multiview (devices without HW multiview support): the
++          * driver emulates multiview by duplicating draws on the CPU and
++          * supplies the current view index as a VS driver param.  When set,
++          * load_view_index reads that driver param instead of the hardware
++          * SYSTEM_VALUE_VIEW_INDEX sysval.
++          */
++         unsigned sw_multiview : 1;
+       };
+       uint32_t global;
+    };
+diff -ruN a/src/freedreno/vulkan/tu_cmd_buffer.cc b/src/freedreno/vulkan/tu_cmd_buffer.cc
+--- a/src/freedreno/vulkan/tu_cmd_buffer.cc	2026-10-19 15:50:46.729060392 +0200
++++ b/src/freedreno/vulkan/tu_cmd_buffer.cc	2026-10-23 11:47:47.330503755 +0200
+@@ -8764,6 +8764,13 @@
+    STATIC_ASSERT(IR3_DP_VS(draw_id) == 0);
+    STATIC_ASSERT(IR3_DP_VS(vtxid_base) == 1);
+    STATIC_ASSERT(IR3_DP_VS(instid_base) == 2);
++   STATIC_ASSERT(sizeof(struct ir3_driver_params_vs) % 16 == 0);
++   STATIC_ASSERT(sizeof(struct ir3_driver_params_vs) == 40 * sizeof(uint32_t));
++   /* SW multiview relies on view_index living in the second vec4 (dword 5)
++    * so that it survives the zeroing of dwords 0-3 that
++    * CP_DRAW_INDIRECT_MULTI does at DST_OFF for indirect draws.
++    */
++   STATIC_ASSERT(IR3_DP_VS(view_index) == 5);
+ 
+    /* 0 means disabled for CP_DRAW_INDIRECT_MULTI */
+    assert(param_offset != 0);
+@@ -8771,40 +8778,24 @@
+    return param_offset;
+ }
+ 
+-template <chip CHIP>
+-static void
+-tu6_emit_empty_vs_params(struct tu_cmd_buffer *cmd)
+-{
+-   if (cmd->state.last_vs_params.empty)
+-      return;
+-
+-   if (cmd->device->physical_device->info->props.load_shader_consts_via_preamble) {
+-      struct tu_cs cs;
+-      cmd->state.vs_params = tu_cs_draw_state(&cmd->sub_cs, &cs, 2);
+-
+-      /* CP_LOAD_STATE6_GEOM from previous draws can override consts loaded for
+-       * indirect draws, causing problems like incorrect vertex index computation.
+-       * VS state invalidation avoids that.
+-       */
+-      tu_cs_emit_regs(&cs, SP_UPDATE_CNTL(CHIP,
+-         .vs_state = true));
+-      assert(cs.cur == cs.end);
+-   } else {
+-      cmd->state.vs_params = (struct tu_draw_state) {};
+-   }
+-   cmd->state.dirty |= TU_CMD_DIRTY_VS_PARAMS;
+-
+-   cmd->state.last_vs_params.empty = true;
+-}
+-
+ static void
+ tu6_emit_vs_params(struct tu_cmd_buffer *cmd,
+                    uint32_t draw_id,
+                    uint32_t vertex_offset,
+-                   uint32_t first_instance)
++                   uint32_t first_instance,
++                   bool skip_vfd = false)
+ {
+    uint32_t offset = vs_params_offset(cmd);
+ 
++   /* When emulating multiview in software the current view index is passed to
++    * the VS as a driver param, see tu_sw_multiview_draw(). It lives in the
++    * second vec4 so that CP_DRAW_INDIRECT_MULTI, which overwrites the first
++    * vec4 at DST_OFF, cannot clobber it.
++    */
++   const bool sw_multiview = cmd->state.sw_multiview;
++   const uint32_t view_index = sw_multiview ? cmd->state.sw_view_index : 0;
++   const unsigned num_vec4 = sw_multiview ? 2 : 1;
++
+    /* Beside re-emitting params when they are changed, we should re-emit
+     * them after constants are invalidated via SP_UPDATE_CNTL or after we
+     * emit an empty vs params.
+@@ -8814,14 +8805,17 @@
+        !cmd->state.last_vs_params.empty &&
+        (offset == 0 || draw_id == cmd->state.last_vs_params.draw_id) &&
+        vertex_offset == cmd->state.last_vs_params.vertex_offset &&
+-       first_instance == cmd->state.last_vs_params.first_instance) {
++       first_instance == cmd->state.last_vs_params.first_instance &&
++       sw_multiview == cmd->state.last_vs_params.sw_multiview &&
++       view_index == cmd->state.last_vs_params.view_index &&
++       skip_vfd == cmd->state.last_vs_params.skip_vfd) {
+       return;
+    }
+ 
+    uint64_t consts_iova = 0;
+    if (offset) {
+       struct tu_cs_memory consts;
+-      VkResult result = tu_cs_alloc(&cmd->sub_cs, 1, 4, &consts);
++      VkResult result = tu_cs_alloc(&cmd->sub_cs, num_vec4, 4, &consts);
+       if (result != VK_SUCCESS) {
+          vk_command_buffer_set_error(&cmd->vk, result);
+          return;
+@@ -8830,20 +8824,29 @@
+       consts.map[1] = vertex_offset;
+       consts.map[2] = first_instance;
+       consts.map[3] = 0;
++      if (sw_multiview) {
++         consts.map[4] = 0;
++         consts.map[5] = view_index;
++         consts.map[6] = 0;
++         consts.map[7] = 0;
++      }
+ 
+       consts_iova = consts.iova;
+    }
+ 
+    struct tu_cs cs;
+-   VkResult result = tu_cs_begin_sub_stream(&cmd->sub_cs, 3 + (offset ? 4 : 0), &cs);
++   VkResult result = tu_cs_begin_sub_stream(&cmd->sub_cs,
++      (skip_vfd ? 0 : 3) + (offset ? 4 : 0), &cs);
+    if (result != VK_SUCCESS) {
+       vk_command_buffer_set_error(&cmd->vk, result);
+       return;
+    }
+ 
+-   tu_cs_emit_regs(&cs,
+-                   A6XX_VFD_INDEX_OFFSET(vertex_offset),
+-                   A6XX_VFD_INSTANCE_START_OFFSET(first_instance));
++   if (!skip_vfd) {
++      tu_cs_emit_regs(&cs,
++                      A6XX_VFD_INDEX_OFFSET(vertex_offset),
++                      A6XX_VFD_INSTANCE_START_OFFSET(first_instance));
++   }
+ 
+    /* It is implemented as INDIRECT load even on a750+ because with UBO
+     * lowering it would be tricky to get const offset for to use in multidraw,
+@@ -8856,13 +8859,16 @@
+             CP_LOAD_STATE6_0_STATE_TYPE(ST6_CONSTANTS) |
+             CP_LOAD_STATE6_0_STATE_SRC(SS6_INDIRECT) |
+             CP_LOAD_STATE6_0_STATE_BLOCK(SB6_VS_SHADER) |
+-            CP_LOAD_STATE6_0_NUM_UNIT(1));
++            CP_LOAD_STATE6_0_NUM_UNIT(num_vec4));
+       tu_cs_emit_qw(&cs, consts_iova);
+    }
+ 
+    cmd->state.last_vs_params.vertex_offset = vertex_offset;
+    cmd->state.last_vs_params.first_instance = first_instance;
+    cmd->state.last_vs_params.draw_id = draw_id;
++   cmd->state.last_vs_params.view_index = view_index;
++   cmd->state.last_vs_params.sw_multiview = sw_multiview;
++   cmd->state.last_vs_params.skip_vfd = skip_vfd;
+    cmd->state.last_vs_params.empty = false;
+ 
+    struct tu_cs_entry entry = tu_cs_end_sub_stream(&cmd->sub_cs, &cs);
+@@ -8872,6 +8878,42 @@
+ }
+ 
+ template <chip CHIP>
++static void
++tu6_emit_empty_vs_params(struct tu_cmd_buffer *cmd)
++{
++   if (cmd->state.sw_multiview && vs_params_offset(cmd)) {
++      /* We still have to upload the view index of the current replay. Skip the
++       * VFD registers though: CP_DRAW_INDIRECT_MULTI sources VFD_INDEX_OFFSET
++       * and VFD_INSTANCE_START_OFFSET from the indirect buffer, and a draw
++       * state writing them would clobber those values.
++       */
++      tu6_emit_vs_params(cmd, 0, 0, 0, /* skip_vfd = */ true);
++      return;
++   }
++
++   if (cmd->state.last_vs_params.empty)
++      return;
++
++   if (cmd->device->physical_device->info->props.load_shader_consts_via_preamble) {
++      struct tu_cs cs;
++      cmd->state.vs_params = tu_cs_draw_state(&cmd->sub_cs, &cs, 2);
++
++      /* CP_LOAD_STATE6_GEOM from previous draws can override consts loaded for
++       * indirect draws, causing problems like incorrect vertex index computation.
++       * VS state invalidation avoids that.
++       */
++      tu_cs_emit_regs(&cs, SP_UPDATE_CNTL(CHIP,
++         .vs_state = true));
++      assert(cs.cur == cs.end);
++   } else {
++      cmd->state.vs_params = (struct tu_draw_state) {};
++   }
++   cmd->state.dirty |= TU_CMD_DIRTY_VS_PARAMS;
++
++   cmd->state.last_vs_params.empty = true;
++}
++
++template <chip CHIP>
+ VKAPI_ATTR void VKAPI_CALL
+ tu_CmdDraw(VkCommandBuffer commandBuffer,
+            uint32_t vertexCount,
+@@ -9229,6 +9271,69 @@
+ }
+ TU_GENX(tu_CmdDrawIndirectByteCountEXT);
+ 
++/* Devices without HW multiview emulate it by replaying every draw once per
++ * view, with the view index handed to the VS through a driver param which the
++ * shader forwards to gl_Layer (see tu_nir_lower_multiview()).
++ *
++ * Instead of open-coding that loop in every draw entrypoint, the normal
++ * entrypoints are wrapped in the dispatch table, so that rendering outside of
++ * a multiview render pass - which is the vast majority of it - keeps taking
++ * the exact same path as on devices with HW multiview.
++ */
++template <auto DRAW, typename... Args>
++static VKAPI_ATTR void VKAPI_CALL
++tu_sw_multiview_draw(VkCommandBuffer commandBuffer, Args... args)
++{
++   VK_FROM_HANDLE(tu_cmd_buffer, cmd, commandBuffer);
++
++   uint32_t view_mask = cmd->state.vk_mv.view_mask;
++   if (!view_mask) {
++      DRAW(commandBuffer, args...);
++      return;
++   }
++
++   assert(!cmd->state.sw_multiview);
++   cmd->state.sw_multiview = true;
++   u_foreach_bit(view, view_mask) {
++      cmd->state.sw_view_index = view;
++      DRAW(commandBuffer, args...);
++   }
++   cmd->state.sw_multiview = false;
++}
++
++template <chip CHIP>
++static void
++tu_install_sw_multiview_draws(struct vk_device_dispatch_table *dispatch_table)
++{
++   dispatch_table->CmdDraw =
++      tu_sw_multiview_draw<tu_CmdDraw<CHIP>>;
++   dispatch_table->CmdDrawMultiEXT =
++      tu_sw_multiview_draw<tu_CmdDrawMultiEXT<CHIP>>;
++   dispatch_table->CmdDrawIndexed =
++      tu_sw_multiview_draw<tu_CmdDrawIndexed<CHIP>>;
++   dispatch_table->CmdDrawMultiIndexedEXT =
++      tu_sw_multiview_draw<tu_CmdDrawMultiIndexedEXT<CHIP>>;
++   dispatch_table->CmdDrawIndirect =
++      tu_sw_multiview_draw<tu_CmdDrawIndirect<CHIP>>;
++   dispatch_table->CmdDrawIndexedIndirect =
++      tu_sw_multiview_draw<tu_CmdDrawIndexedIndirect<CHIP>>;
++   dispatch_table->CmdDrawIndirectCount =
++      tu_sw_multiview_draw<tu_CmdDrawIndirectCount<CHIP>>;
++   dispatch_table->CmdDrawIndexedIndirectCount =
++      tu_sw_multiview_draw<tu_CmdDrawIndexedIndirectCount<CHIP>>;
++   dispatch_table->CmdDrawIndirectByteCountEXT =
++      tu_sw_multiview_draw<tu_CmdDrawIndirectByteCountEXT<CHIP>>;
++}
++
++void
++tu_install_sw_multiview_draw_entrypoints(
++   struct vk_device_dispatch_table *dispatch_table,
++   const struct fd_dev_info *info)
++{
++   assert(!info->props.has_hw_multiview);
++   FD_CALLX(info, tu_install_sw_multiview_draws)(dispatch_table);
++}
++
+ struct tu_dispatch_info
+ {
+    /**
+diff -ruN a/src/freedreno/vulkan/tu_cmd_buffer.h b/src/freedreno/vulkan/tu_cmd_buffer.h
+--- a/src/freedreno/vulkan/tu_cmd_buffer.h	2026-10-19 15:50:46.729060392 +0200
++++ b/src/freedreno/vulkan/tu_cmd_buffer.h	2026-10-23 11:47:47.330503755 +0200
+@@ -291,6 +291,13 @@
+    uint32_t vertex_offset;
+    uint32_t first_instance;
+    uint32_t draw_id;
++   uint32_t view_index;
++   /* Whether the last emitted params were for a SW multiview replay. Both the
++    * size of the uploaded const and whether VFD registers are part of the draw
++    * state depend on it, so it has to invalidate the cache below.
++    */
++   bool sw_multiview;
++   bool skip_vfd;
+    bool empty;
+ };
+ 
+@@ -624,6 +631,13 @@
+    struct tu_vs_params last_vs_params;
+    bool last_draw_indexed;
+ 
++   /* Set by tu_sw_multiview_draw() while it replays a draw for a single view
++    * on devices without HW multiview. Outside of it SW multiview is never
++    * active, so ordinary draws are unaffected.
++    */
++   bool sw_multiview;
++   uint32_t sw_view_index;
++
+    struct tu_tess_params tess_params;
+ 
+    uint64_t descriptor_buffer_iova[MAX_SETS];
+@@ -751,6 +765,17 @@
+ 
+    bool prev_fsr_is_null;
+ };
++
++struct vk_device_dispatch_table;
++
++/* Replaces the draw entrypoints with wrappers emulating multiview by replaying
++ * each draw once per view. Only for devices without HW multiview.
++ */
++void
++tu_install_sw_multiview_draw_entrypoints(
++   struct vk_device_dispatch_table *dispatch_table,
++   const struct fd_dev_info *info);
++
+ VK_DEFINE_HANDLE_CASTS(tu_cmd_buffer, vk.base, VkCommandBuffer,
+                        VK_OBJECT_TYPE_COMMAND_BUFFER)
+ 
+diff -ruN a/src/freedreno/vulkan/tu_device.cc b/src/freedreno/vulkan/tu_device.cc
+--- a/src/freedreno/vulkan/tu_device.cc	2026-10-19 15:50:46.733060443 +0200
++++ b/src/freedreno/vulkan/tu_device.cc	2026-10-23 11:48:04.386685470 +0200
+@@ -176,17 +176,6 @@
+    return strcmp(instance->knl->name, "kgsl") == 0;
+ }
+ 
+-static bool tu_has_multiview(const struct tu_physical_device *device)
+-{
+-   return device->info->props.has_hw_multiview || TU_DEBUG(NOCONFORM);
+-}
+-
+-/* We are generally VK 1.1 except A702, which has no multiview */
+-static bool tu_is_vk_1_1(const struct tu_physical_device *device)
+-{
+-   return tu_has_multiview(device);
+-}
+-
+ static void
+ get_device_extensions(const struct tu_physical_device *device,
+                       struct vk_device_extension_table *ext)
+@@ -210,8 +199,7 @@
+       .KHR_calibrated_timestamps = device->info->props.has_persistent_counter,
+       .KHR_compute_shader_derivatives = true,
+       .KHR_copy_commands2 = true,
+-      // TODO workaround for https://github.com/KhronosGroup/VK-GL-CTS/issues/525
+-      .KHR_create_renderpass2 = true, // tu_has_multiview(device),
++      .KHR_create_renderpass2 = true,
+       .KHR_dedicated_allocation = true,
+       .KHR_deferred_host_operations = true,
+       .KHR_depth_clamp_zero_one = true,
+@@ -231,27 +219,27 @@
+       .KHR_format_feature_flags2 = true,
+       .KHR_fragment_shading_rate = device->info->props.has_attachment_shading_rate,
+       .KHR_get_memory_requirements2 = true,
+-      .KHR_global_priority = tu_is_vk_1_1(device),
++      .KHR_global_priority = true,
+       .KHR_image_format_list = true,
+       .KHR_imageless_framebuffer = true,
+ #ifdef TU_USE_WSI_PLATFORM
+       .KHR_incremental_present = true,
+ #endif
+       .KHR_index_type_uint8 = true,
+-      .KHR_internally_synchronized_queues = tu_is_vk_1_1(device),
++      .KHR_internally_synchronized_queues = true,
+       .KHR_line_rasterization = !device->info->props.is_a702,
+       .KHR_load_store_op_none = true,
+       .KHR_maintenance1 = true,
+       .KHR_maintenance2 = true,
+       .KHR_maintenance3 = true,
+-      .KHR_maintenance4 = tu_is_vk_1_1(device),
+-      .KHR_maintenance5 = tu_is_vk_1_1(device),
+-      .KHR_maintenance6 = tu_is_vk_1_1(device),
+-      .KHR_maintenance7 = tu_is_vk_1_1(device),
+-      .KHR_maintenance8 = tu_is_vk_1_1(device),
+-      .KHR_maintenance9 = tu_is_vk_1_1(device),
++      .KHR_maintenance4 = true,
++      .KHR_maintenance5 = true,
++      .KHR_maintenance6 = true,
++      .KHR_maintenance7 = true,
++      .KHR_maintenance8 = true,
++      .KHR_maintenance9 = true,
+       .KHR_map_memory2 = true,
+-      .KHR_multiview = tu_has_multiview(device),
++      .KHR_multiview = true,
+       .KHR_performance_query = (TU_DEBUG(PERFC) || TU_DEBUG(PERFCRAW)) && device->is_perf_cntr_selectable,
+       .KHR_pipeline_executable_properties = true,
+       .KHR_pipeline_library = true,
+@@ -275,15 +263,15 @@
+       .KHR_shader_expect_assume = true,
+       .KHR_shader_float16_int8 = true,
+       .KHR_shader_float_controls = true,
+-      .KHR_shader_float_controls2 = tu_is_vk_1_1(device),
++      .KHR_shader_float_controls2 = true,
+       .KHR_shader_integer_dot_product = true,
+       .KHR_shader_non_semantic_info = true,
+       .KHR_shader_relaxed_extended_instruction = true,
+-      .KHR_shader_subgroup_extended_types = tu_is_vk_1_1(device),
++      .KHR_shader_subgroup_extended_types = true,
+       .KHR_shader_subgroup_rotate = true,
+-      .KHR_shader_subgroup_uniform_control_flow = tu_is_vk_1_1(device),
++      .KHR_shader_subgroup_uniform_control_flow = true,
+       .KHR_shader_terminate_invocation = true,
+-      .KHR_spirv_1_4 = tu_is_vk_1_1(device),
++      .KHR_spirv_1_4 = true,
+       .KHR_storage_buffer_storage_class = true,
+ #ifdef TU_USE_WSI_PLATFORM
+       .KHR_swapchain = true,
+@@ -330,8 +318,8 @@
+       .EXT_filter_cubic = device->info->props.has_tex_filter_cubic,
+       .EXT_fragment_density_map = true,
+       .EXT_fragment_density_map_offset = true,
+-      .EXT_global_priority = tu_is_vk_1_1(device),
+-      .EXT_global_priority_query = tu_is_vk_1_1(device),
++      .EXT_global_priority = true,
++      .EXT_global_priority_query = true,
+       .EXT_graphics_pipeline_library = true,
+       .EXT_hdr_metadata = true,
+       .EXT_host_image_copy = true,
+@@ -378,8 +366,8 @@
+       .EXT_shader_replicated_composites = true,
+       .EXT_shader_stencil_export = true,
+       .EXT_shader_uniform_buffer_unsized_array = true,
+-      .EXT_shader_viewport_index_layer = tu_has_multiview(device),
+-      .EXT_subgroup_size_control = tu_is_vk_1_1(device),
++      .EXT_shader_viewport_index_layer = device->info->props.has_hw_multiview,
++      .EXT_subgroup_size_control = true,
+ #ifdef TU_USE_WSI_PLATFORM
+       .EXT_swapchain_maintenance1 = true,
+ #endif
+@@ -410,7 +398,7 @@
+       .QCOM_multiview_per_view_viewports =
+          device->info->props.has_per_view_viewport,
+       .QCOM_render_pass_shader_resolve = true,
+-      .VALVE_fragment_density_map_layered = tu_is_vk_1_1(device),
++      .VALVE_fragment_density_map_layered = true,
+       .VALVE_mutable_descriptor_type = true,
+    } };
+ }
+@@ -440,7 +428,7 @@
+    features->wideLines = pdevice->info->props.line_width_max > 1.0;
+    features->largePoints = true;
+    features->alphaToOne = true;
+-   features->multiViewport = tu_has_multiview(pdevice);
++   features->multiViewport = pdevice->info->props.has_hw_multiview;
+    features->samplerAnisotropy = true;
+    features->textureCompressionETC2 = true;
+    features->textureCompressionASTC_LDR = true;
+@@ -953,8 +941,7 @@
+    p->subgroupQuadOperationsInAllStages = false;
+ 
+    p->pointClippingBehavior = VK_POINT_CLIPPING_BEHAVIOR_ALL_CLIP_PLANES;
+-   p->maxMultiviewViewCount =
+-      tu_has_multiview(pdevice) ? MAX_VIEWS : 1;
++   p->maxMultiviewViewCount = MAX_VIEWS;
+    p->maxMultiviewInstanceIndex = INT_MAX;
+    p->protectedNoFault = false;
+    /* Our largest descriptors are 2 texture descriptors, or a texture and
+@@ -1243,7 +1230,7 @@
+    props->maxSamplerLodBias = 4095.0 / 256.0; /* [-16, 15.99609375] */
+    props->maxSamplerAnisotropy = 16;
+    props->maxViewports =
+-         tu_has_multiview(pdevice) ? MAX_VIEWPORTS : 1;
++         pdevice->info->props.has_hw_multiview ? MAX_VIEWPORTS : 1;
+    props->maxViewportDimensions[0] =
+       props->maxViewportDimensions[1] = MAX_VIEWPORT_SIZE;
+    props->viewportBoundsRange[0] = INT16_MIN;
+@@ -1294,10 +1281,8 @@
+    props->nonCoherentAtomSize = 64;
+ 
+    props->apiVersion =
+-      tu_has_multiview(pdevice) ?
+-         ((pdevice->info->chip >= 7) ? TU_API_VERSION :
+-            VK_MAKE_VERSION(1, 3, VK_HEADER_VERSION))
+-         : VK_MAKE_VERSION(1, 0, VK_HEADER_VERSION);
++      ((pdevice->info->chip >= 7) ? TU_API_VERSION :
++         VK_MAKE_VERSION(1, 3, VK_HEADER_VERSION));
+    props->driverVersion = vk_get_driver_version();
+    props->vendorID = pdevice->instance->drirc.debug.force_vk_vendor != 0 ?
+                      pdevice->instance->drirc.debug.force_vk_vendor : 0x5143;
+@@ -2851,6 +2836,14 @@
+    vk_device_dispatch_table_from_entrypoints(
+       &dispatch_table, &wsi_device_entrypoints, false);
+ 
++   /* Devices without HW multiview emulate it by replaying each draw once per
++    * view, which is done by wrapping the draw entrypoints.
++    */
++   if (!physical_device->info->props.has_hw_multiview) {
++      tu_install_sw_multiview_draw_entrypoints(&dispatch_table,
++                                               physical_device->info);
++   }
++
+    const struct vk_device_entrypoint_table *knl_device_entrypoints =
+          physical_device->instance->knl->device_entrypoints;
+    if (knl_device_entrypoints) {
+diff -ruN a/src/freedreno/vulkan/tu_nir_lower_multiview.cc b/src/freedreno/vulkan/tu_nir_lower_multiview.cc
+--- a/src/freedreno/vulkan/tu_nir_lower_multiview.cc	2026-10-19 15:50:46.733060443 +0200
++++ b/src/freedreno/vulkan/tu_nir_lower_multiview.cc	2026-10-23 11:47:47.334503798 +0200
+@@ -130,3 +130,79 @@
+    return progress;
+ }
+ 
++/*
++ * Software multiview lowering for devices without HW multiview support.
++ *
++ * Unlike the HW multiview path which uses per-view position output and the
++ * GPU's built-in multiview mode, the SW path works by duplicating draws on
++ * the CPU side (one draw per view).  The view index is passed via a driver
++ * param (view_index at dword 5, placed after the vec4 that
++ * CP_DRAW_INDIRECT_MULTI overwrites), and the VS writes it to
++ * VARYING_SLOT_LAYER so the rasterizer targets the correct layer.
++ */
++
++static bool
++lower_view_index_to_layer_id_filter(const nir_instr *instr,
++                                    UNUSED const void *data)
++{
++   if (instr->type != nir_instr_type_intrinsic)
++      return false;
++   return nir_instr_as_intrinsic(instr)->intrinsic ==
++          nir_intrinsic_load_view_index;
++}
++
++static nir_def *
++lower_view_index_to_layer_id(nir_builder *b, nir_instr *instr,
++                             UNUSED void *data)
++{
++   return nir_load_layer_id(b);
++}
++
++bool
++tu_nir_lower_multiview_sw_vs(nir_shader *nir)
++{
++   assert(nir->info.stage == MESA_SHADER_VERTEX);
++
++   nir_function_impl *impl = nir_shader_get_entrypoint(nir);
++
++   /* If the shader already writes gl_Layer, demote the existing output to a
++    * temp so our store takes precedence.
++    */
++   nir_variable *existing_layer =
++      nir_find_variable_with_location(nir, nir_var_shader_out,
++                                     VARYING_SLOT_LAYER);
++   if (existing_layer) {
++      existing_layer->data.mode = nir_var_shader_temp;
++      existing_layer->data.location = 0;
++      nir_fixup_deref_modes(nir);
++   }
++
++   nir_builder b = nir_builder_at(nir_after_impl(impl));
++
++   /* Write gl_Layer = view_index so the rasterizer targets the correct
++    * layer.  load_view_index survives to IR3 where it becomes a driver
++    * param read.
++    */
++   nir_variable *layer_var =
++      nir_variable_create(nir, nir_var_shader_out,
++                          glsl_int_type(), "gl_Layer");
++   layer_var->data.location = VARYING_SLOT_LAYER;
++   nir_store_var(&b, layer_var, nir_load_view_index(&b), 0x1);
++   nir->info.outputs_written |= BITFIELD64_BIT(VARYING_SLOT_LAYER);
++
++   return true;
++}
++
++bool
++tu_nir_lower_multiview_sw_fs(nir_shader *nir)
++{
++   assert(nir->info.stage == MESA_SHADER_FRAGMENT);
++
++   /* In the fragment shader, replace load_view_index with load_layer_id.
++    * The VS wrote the view index to gl_Layer, so the FS can read it back
++    * from the rasterizer-provided layer ID.
++    */
++   return nir_shader_lower_instructions(nir,
++                                        lower_view_index_to_layer_id_filter,
++                                        lower_view_index_to_layer_id, NULL);
++}
+diff -ruN a/src/freedreno/vulkan/tu_pipeline.cc b/src/freedreno/vulkan/tu_pipeline.cc
+--- a/src/freedreno/vulkan/tu_pipeline.cc	2026-10-19 15:50:46.733060443 +0200
++++ b/src/freedreno/vulkan/tu_pipeline.cc	2026-10-23 11:47:47.334503798 +0200
+@@ -4035,7 +4035,8 @@
+                    pipeline_contains_all_shader_state(pipeline) &&
+                       pipeline->disable_fs.valid,
+                    builder->graphics_state.rs, builder->graphics_state.vp,
+-                   builder->graphics_state.mv->view_mask != 0,
++                   builder->graphics_state.mv->view_mask != 0 &&
++                      builder->device->physical_device->info->props.has_hw_multiview,
+                    pipeline->program.per_view_viewport,
+                    pipeline->disable_fs.disable_fs);
+    DRAW_STATE_COND(ds, TU_DYNAMIC_STATE_DS,
+@@ -4303,13 +4304,18 @@
+                cmd->state.program.writes_shading_rate,
+                cmd->state.program.reads_shading_rate);
+    }
++   /* For SW multiview (no HW multiview), don't enable HW multiview
++    * registers -- the driver handles multiview via draw duplication.
++    */
++   bool hw_multiview = cmd->state.vk_mv.view_mask != 0 &&
++      cmd->device->physical_device->info->props.has_hw_multiview;
+    DRAW_STATE_COND(rast, TU_DYNAMIC_STATE_RAST,
+                    cmd->state.dirty & (TU_CMD_DIRTY_SUBPASS |
+                                        TU_CMD_DIRTY_PER_VIEW_VIEWPORT |
+                                        TU_CMD_DIRTY_RAST),
+                    &cmd->vk.dynamic_graphics_state.rs,
+                    &cmd->vk.dynamic_graphics_state.vp,
+-                   cmd->state.vk_mv.view_mask != 0,
++                   hw_multiview,
+                    cmd->state.per_view_viewport,
+                    cmd->state.disable_fs);
+    DRAW_STATE_COND(ds, TU_DYNAMIC_STATE_DS,
+diff -ruN a/src/freedreno/vulkan/tu_shader.cc b/src/freedreno/vulkan/tu_shader.cc
+--- a/src/freedreno/vulkan/tu_shader.cc	2026-10-19 15:50:46.733060443 +0200
++++ b/src/freedreno/vulkan/tu_shader.cc	2026-10-23 11:47:47.334503798 +0200
+@@ -1218,6 +1218,7 @@
+ static bool
+ tu_lower_io(nir_shader *shader, struct tu_device *dev,
+             struct tu_shader *tu_shader,
++            const struct ir3_shader_key *ir3_key,
+             const struct tu_pipeline_layout *layout,
+             uint32_t read_only_input_attachments,
+             bool dynamic_renderpass,
+@@ -1236,7 +1237,7 @@
+     */
+    if (shader->info.stage == MESA_SHADER_VERTEX) {
+       uint32_t num_driver_params =
+-         ir3_nir_scan_driver_consts(dev->compiler, shader, nullptr);
++         ir3_nir_scan_driver_consts(dev->compiler, shader, ir3_key, nullptr);
+       ir3_alloc_driver_params(const_allocs, &num_driver_params, dev->compiler,
+                               shader->info.stage);
+    }
+@@ -3000,16 +3001,23 @@
+    struct tu_cs sub_cs;
+    tu_cs_begin_sub_stream(&shader->cs, xs_size +
+                           tu_xs_get_additional_cs_size_dwords(v), &sub_cs);
++   /* For SW multiview (no HW multiview), pass view_mask=0 to avoid enabling
++    * the HW stereo rendering registers (PC/VFD_STEREO_RENDERING_CNTL).
++    */
++   uint32_t hw_view_mask =
++      dev->physical_device->info->props.has_hw_multiview
++         ? shader->view_mask : 0;
++
+    TU_CALLX(dev, tu6_emit_variant)(
+       &sub_cs, shader->variant->type, shader->variant, &pvtmem_config,
+-      shader->view_mask, iova);
++      hw_view_mask, iova);
+    shader->state = tu_cs_end_draw_state(&shader->cs, &sub_cs);
+ 
+    if (safe_const) {
+       tu_cs_begin_sub_stream(&shader->cs, xs_size +
+                              tu_xs_get_additional_cs_size_dwords(safe_const), &sub_cs);
+       TU_CALLX(dev, tu6_emit_variant)(
+-         &sub_cs, v->type, safe_const, &pvtmem_config, shader->view_mask,
++         &sub_cs, v->type, safe_const, &pvtmem_config, hw_view_mask,
+          safe_const_iova);
+       shader->safe_const_state = tu_cs_end_draw_state(&shader->cs, &sub_cs);
+    }
+@@ -3018,7 +3026,7 @@
+       tu_cs_begin_sub_stream(&shader->cs, xs_size + vpc_size +
+                              tu_xs_get_additional_cs_size_dwords(binning), &sub_cs);
+       TU_CALLX(dev, tu6_emit_variant)(
+-         &sub_cs, v->type, binning, &pvtmem_config, shader->view_mask,
++         &sub_cs, v->type, binning, &pvtmem_config, hw_view_mask,
+          binning_iova);
+       /* emit an empty VPC */
+       TU_CALLX(dev, tu6_emit_vpc)(&sub_cs, binning, NULL, NULL, NULL, NULL);
+@@ -3029,7 +3037,7 @@
+       tu_cs_begin_sub_stream(&shader->cs, xs_size + vpc_size +
+          tu_xs_get_additional_cs_size_dwords(safe_const_binning), &sub_cs);
+       TU_CALLX(dev, tu6_emit_variant)(
+-         &sub_cs, v->type, safe_const_binning, &pvtmem_config, shader->view_mask,
++         &sub_cs, v->type, safe_const_binning, &pvtmem_config, hw_view_mask,
+          safe_const_binning_iova);
+       /* emit an empty VPC */
+       TU_CALLX(dev, tu6_emit_vpc)(&sub_cs, safe_const_binning, NULL, NULL, NULL, NULL);
+@@ -3208,6 +3216,9 @@
+    };
+    NIR_PASS(_, nir, nir_opt_access, &access_options);
+ 
++   bool has_hw_multiview =
++      dev->physical_device->info->props.has_hw_multiview;
++
+    if (nir->info.stage == MESA_SHADER_FRAGMENT) {
+       const nir_input_attachment_options att_options = {
+          /* When using multiview rendering, we must use
+@@ -3228,7 +3239,16 @@
+       const nir_lower_sysvals_to_varyings_options sysval_options = {
+          .point_coord = true,
+          .layer_id = true,
+-         .view_index = true,
++         /* The view index varying relies on the fixed-function view-id
++          * injection at VPC_PS_CNTL::VIEWIDLOC, which only works on devices
++          * with HW multiview.  On devices without it, don't convert
++          * load_view_index to a varying here: with a nonzero view mask
++          * tu_nir_lower_multiview_sw_fs replaces it with a gl_Layer read,
++          * and with a zero view mask tu_nir_lower_view_to_zero folds it to
++          * the spec-mandated constant zero (reading the unwritten varying
++          * would return garbage, at least on a702).
++          */
++         .view_index = has_hw_multiview,
+       };
+       NIR_PASS(_, nir, nir_lower_sysvals_to_varyings, &sysval_options);
+    }
+@@ -3241,7 +3261,7 @@
+                         util_last_bit(key->multiview_mask) :
+                         key->max_fdm_layers, 1),
+       .adjust_fragcoord = key->fragment_density_map,
+-      .use_layer = !key->multiview_mask,
++      .use_layer = !key->multiview_mask || !has_hw_multiview,
+       .adjust_gmem_fragcoord = key->fragment_density_map && key->custom_resolve,
+    };
+    NIR_PASS(_, nir, tu_nir_lower_fdm, &fdm_options);
+@@ -3269,8 +3289,26 @@
+    bool is_last_stage =
+     (nir->info.stage == MESA_SHADER_VERTEX && !ir3_key->has_gs && !ir3_key->tessellation);
+ 
+-   if (nir->info.stage == MESA_SHADER_VERTEX && key->multiview_mask)
+-      tu_nir_lower_multiview(nir, key->multiview_mask, dev, is_last_stage);
++   if (nir->info.stage == MESA_SHADER_VERTEX && key->multiview_mask) {
++      if (has_hw_multiview) {
++         tu_nir_lower_multiview(nir, key->multiview_mask, dev, is_last_stage);
++      } else if (is_last_stage) {
++         /* SW multiview: the view index is passed as a driver param and
++          * each draw is duplicated per-view on the CPU side.  Add a
++          * gl_Layer output so the rasterizer targets the right layer.
++          */
++         tu_nir_lower_multiview_sw_vs(nir);
++      }
++   }
++
++   if (nir->info.stage == MESA_SHADER_FRAGMENT && key->multiview_mask &&
++       !has_hw_multiview) {
++      /* SW multiview FS: read the view index from gl_Layer instead of
++       * from the HW-provided view index sysval.
++       */
++      tu_nir_lower_multiview_sw_fs(nir);
++   }
++
+    if (nir->info.stage == MESA_SHADER_GEOMETRY)
+       nir->info.view_mask = key->multiview_mask;
+ 
+@@ -3386,7 +3424,7 @@
+    }
+ 
+    struct ir3_const_allocations const_allocs = {};
+-   NIR_PASS(_, nir, tu_lower_io, dev, shader, layout,
++   NIR_PASS(_, nir, tu_lower_io, dev, shader, ir3_key, layout,
+             key->read_only_input_attachments, key->dynamic_renderpass,
+             &const_allocs);
+ 
+@@ -3620,6 +3658,22 @@
+    if (nir[MESA_SHADER_GEOMETRY])
+       ir3_key.has_gs = true;
+ 
++   /* On devices without HW multiview support, multiview is emulated by
++    * duplicating draws on the CPU and passing the view index as a VS driver
++    * param.  Flag the ir3 key so the compiler makes load_view_index read that
++    * driver param instead of the HW SYSTEM_VALUE_VIEW_INDEX sysval.
++    */
++   if (!device->physical_device->info->props.has_hw_multiview) {
++      for (mesa_shader_stage stage = MESA_SHADER_VERTEX;
++           stage < MESA_SHADER_STAGES;
++           stage = (mesa_shader_stage) (stage + 1)) {
++         if (keys[stage].multiview_mask) {
++            ir3_key.sw_multiview = true;
++            break;
++         }
++      }
++   }
++
+    if (nir_initial_disasm) {
+       for (mesa_shader_stage stage = MESA_SHADER_VERTEX;
+            stage < MESA_SHADER_STAGES;
+diff -ruN a/src/freedreno/vulkan/tu_shader.h b/src/freedreno/vulkan/tu_shader.h
+--- a/src/freedreno/vulkan/tu_shader.h	2026-10-19 15:50:46.733060443 +0200
++++ b/src/freedreno/vulkan/tu_shader.h	2026-10-23 11:47:47.334503798 +0200
+@@ -157,6 +157,12 @@
+                        bool last_stage);
+ 
+ bool
++tu_nir_lower_multiview_sw_vs(nir_shader *nir);
++
++bool
++tu_nir_lower_multiview_sw_fs(nir_shader *nir);
++
++bool
+ tu_nir_lower_ray_queries(nir_shader *nir);
+ 
+ bool
+diff -ruN a/src/freedreno/vulkan/tu_util.cc b/src/freedreno/vulkan/tu_util.cc
+--- a/src/freedreno/vulkan/tu_util.cc	2026-10-19 15:50:46.733060443 +0200
++++ b/src/freedreno/vulkan/tu_util.cc	2026-10-23 11:47:47.338503841 +0200
+@@ -42,7 +42,6 @@
+    { "bos", TU_DEBUG_BOS },
+    { "3d_load", TU_DEBUG_3D_LOAD },
+    { "fdm", TU_DEBUG_FDM },
+-   { "noconform", TU_DEBUG_NOCONFORM },
+    { "rd", TU_DEBUG_RD },
+    { "hiprio", TU_DEBUG_HIPRIO },
+    { "noconcurrentresolves", TU_DEBUG_NO_CONCURRENT_RESOLVES },
+diff -ruN a/src/freedreno/vulkan/tu_util.h b/src/freedreno/vulkan/tu_util.h
+--- a/src/freedreno/vulkan/tu_util.h	2026-10-19 15:50:46.733060443 +0200
++++ b/src/freedreno/vulkan/tu_util.h	2026-10-23 11:47:47.338503841 +0200
+@@ -60,7 +60,6 @@
+    TU_DEBUG_BOS                      = BITFIELD64_BIT(20),
+    TU_DEBUG_3D_LOAD                  = BITFIELD64_BIT(21),
+    TU_DEBUG_FDM                      = BITFIELD64_BIT(22),
+-   TU_DEBUG_NOCONFORM                = BITFIELD64_BIT(23),
+    TU_DEBUG_RD                       = BITFIELD64_BIT(24),
+    TU_DEBUG_HIPRIO                   = BITFIELD64_BIT(25),
+    TU_DEBUG_NO_CONCURRENT_RESOLVES   = BITFIELD64_BIT(26),
+diff -ruN a/src/gallium/drivers/freedreno/ir3/ir3_const.h b/src/gallium/drivers/freedreno/ir3/ir3_const.h
+--- a/src/gallium/drivers/freedreno/ir3/ir3_const.h	2026-10-19 15:50:46.781061047 +0200
++++ b/src/gallium/drivers/freedreno/ir3/ir3_const.h	2026-10-23 11:47:47.326503714 +0200
+@@ -463,6 +463,8 @@
+                        const struct ir3_driver_params_vs *vertex_params)
+    assert_dt
+ {
++   STATIC_ASSERT(sizeof(*vertex_params) % 16 == 0);
++   STATIC_ASSERT(sizeof(*vertex_params) == 40 * sizeof(uint32_t));
+    assert(v->need_driver_params);
+ 
+    const struct ir3_const_state *const_state = ir3_const_state(v);
+diff -ruN a/src/freedreno/ir3/ir3_nir_lower_driver_params_to_ubo.c b/src/freedreno/ir3/ir3_nir_lower_driver_params_to_ubo.c
+92:      if (!ir3_get_driver_param_info(b->shader, &v->key, intr, &param_info))
+--- a/src/freedreno/ir3/ir3_nir_lower_driver_params_to_ubo.c
++++ b/src/freedreno/ir3/ir3_nir_lower_driver_params_to_ubo.c
+@@ -89,7 +89,7 @@
+          return false;
+ 
+       struct driver_param_info param_info;
+-      if (!ir3_get_driver_param_info(b->shader, intr, &param_info))
++      if (!ir3_get_driver_param_info(b->shader, &v->key, intr, &param_info))
+          return false;
+ 
+       result = load_driver_params_ubo(b, v, components, param_info.offset);
