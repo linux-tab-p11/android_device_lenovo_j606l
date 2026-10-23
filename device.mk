@@ -53,11 +53,20 @@ PRODUCT_VENDOR_PROPERTIES += \
 # client target), so SurfaceFlinger composes nearly everything on the GPU.
 # Layer caching reuses the static layers (wallpaper, bars, taskbar): scrolling
 # Settings in a desktop window goes from 37% to 10% late frames (median 46 ms
-# to 21 ms), full screen from 5% to 3%. RenderEngine stays on GL: Skia/Vulkan
-# measured worse (65% late frames in the desktop window).
+# to 21 ms), full screen from 5% to 3%.
+#
+# turnip never autotunes render passes with fewer than 5 draws and renders
+# them in sysmem. That covers almost every SurfaceFlinger composition (one
+# full-screen clear plus a few blended layers), which costs twice the GPU
+# time of GMEM on the A610: RenderEngine on Skia/Vulkan had 65-90% late
+# frames in a desktop window. tune_small lets the autotuner choose for those
+# passes too. Composition then costs the same GPU cycles as on GL (7.2 vs
+# 7.3 M per frame) with less CPU, so RenderEngine runs on Vulkan: desktop
+# window 7-10% late frames (GL 10-12%), full screen 1-2% (GL 2-3%).
 PRODUCT_VENDOR_PROPERTIES += \
     debug.sf.enable_layer_caching=true \
-    debug.renderengine.backend=skiaglthreaded
+    debug.mesa.tu.autotune.flags=tune_small \
+    debug.renderengine.backend=skiavkthreaded
 
 # Vulkan 1.1 for the UI (HWUI on Skia/Vulkan, TARGET_USES_VULKAN in
 # BoardConfig): with the GPU composing every frame it is steadier than GL
