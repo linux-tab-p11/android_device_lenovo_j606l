@@ -24,8 +24,8 @@
     {
       "Name": "GPUMinFreq",
       "Path": "/sys/class/devfreq/5900000.gpu/min_freq",
-      "Values": ["600000000", "320000000"],
-      "DefaultIndex": 1,
+      "Values": ["950000000", "600000000", "320000000"],
+      "DefaultIndex": 2,
       "ResetOnInit": true
     }
   ],
@@ -47,6 +47,13 @@
       "Node": "TAUClampMin",
       "Duration": 0,
       "Value": "50"
+    },
+    {
+      "PowerHint": "INTERACTION",
+      "Node": "GPUMinFreq",
+      "Duration": 0,
+      "Value": "950000000",
+      "EnableProperty": "debug.j606l.boost.gpu950"
     },
     {
       "PowerHint": "LAUNCH",

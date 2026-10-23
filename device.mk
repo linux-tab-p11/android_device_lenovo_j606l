@@ -108,8 +108,12 @@ PRODUCT_SOONG_NAMESPACES += \
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/configs/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json
 
+# GPU at 950 MHz while touching (INTERACTION): simple_ondemand ramps up too
+# slowly at the start of a scroll. Late frames: desktop window 8-9% -> 4-5%,
+# full screen 0.4-2% -> 0.2%. The property switches it off for comparisons.
 PRODUCT_VENDOR_PROPERTIES += \
-    vendor.powerhal.disp.idle_support=false
+    vendor.powerhal.disp.idle_support=false \
+    debug.j606l.boost.gpu950=true
 
 # Audio: the AIDL reference HAL plays and records on the ALSA PCMs; the mixer
 # routes of the UCM profile are set once at boot by j606l-audio.sh (tinymix)
