@@ -49,6 +49,16 @@ PRODUCT_VENDOR_PROPERTIES += \
     debug.sf.ignore_hwc_physical_display_orientation=true \
     ro.surface_flinger.primary_display_orientation=ORIENTATION_270
 
+# Composition: the DPU has only two pipes (one layer on a plane plus the
+# client target), so SurfaceFlinger composes nearly everything on the GPU.
+# Layer caching reuses the static layers (wallpaper, bars, taskbar): scrolling
+# Settings in a desktop window goes from 37% to 10% late frames (median 46 ms
+# to 21 ms), full screen from 5% to 3%. RenderEngine stays on GL: Skia/Vulkan
+# measured worse (65% late frames in the desktop window).
+PRODUCT_VENDOR_PROPERTIES += \
+    debug.sf.enable_layer_caching=true \
+    debug.renderengine.backend=skiaglthreaded
+
 # Vulkan 1.1 for the UI (HWUI on Skia/Vulkan, TARGET_USES_VULKAN in
 # BoardConfig): with the GPU composing every frame it is steadier than GL
 # (Settings scroll: 3% late frames against 10%). The A610 has no hardware
