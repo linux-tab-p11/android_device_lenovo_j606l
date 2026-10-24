@@ -1,0 +1,60 @@
+diff --git a/audio/aidl/default/ModulePrimary.cpp b/audio/aidl/default/ModulePrimary.cpp
+index 9e4e9e7..c859450 100644
+--- a/audio/aidl/default/ModulePrimary.cpp
++++ b/audio/aidl/default/ModulePrimary.cpp
+@@ -14,8 +14,12 @@
+  * limitations under the License.
+  */
+ 
++#include <algorithm>
++#include <numeric>
+ #include <vector>
+ 
++#include <android-base/properties.h>
++
+ #define LOG_TAG "AHAL_ModulePrimary"
+ #include <Log.h>
+ #include <Utils.h>
+@@ -65,8 +69,23 @@ ndk::ScopedAStatus ModulePrimary::calculateBufferSizeFrames(
+         *bufferSizeFrames = sampleRateHz / 2;  // 1/2 of a second.
+         return ndk::ScopedAStatus::ok();
+     }
+-    return Module::calculateBufferSizeFrames(format, flags, latencyMs, sampleRateHz,
+-                                             bufferSizeFrames);
++    ndk::ScopedAStatus status = Module::calculateBufferSizeFrames(format, flags, latencyMs,
++                                                                  sampleRateHz, bufferSizeFrames);
++    // Some drivers want periods of a multiple of N frames (qdsp6 q6asm: 480). The
++    // tinyalsa streams use period = multiplier * buffer / count: round the buffer
++    // up so that the period is a multiple of the step
++    const int32_t step = ::android::base::GetIntProperty(
++            "ro.hardware.audio.tinyalsa.period_size_step", 0);
++    if (status.isOk() && step > 0) {
++        const int32_t count = std::max(
++                1, ::android::base::GetIntProperty("ro.hardware.audio.tinyalsa.period_count", 4));
++        const int32_t multiplier = std::max(
++                1, ::android::base::GetIntProperty(
++                           "ro.hardware.audio.tinyalsa.period_size_multiplier", 1));
++        const int32_t bufferStep = std::lcm(step * count, multiplier) / multiplier;
++        *bufferSizeFrames = (*bufferSizeFrames + bufferStep - 1) / bufferStep * bufferStep;
++    }
++    return status;
+ }
+ 
+ ndk::ScopedAStatus ModulePrimary::createInputStream(StreamContext&& context,
+@@ -155,7 +174,15 @@ int32_t ModulePrimary::getNominalLatencyMs(const AudioPortConfig& portConfig) {
+     // the virtual Android device implementation to pass CTS. Hardware implementations
+     // should have significantly lower latency.
+     static constexpr int32_t kStandardLatencyMs = 85;
+-    return hasMmapFlag(portConfig.flags.value()) ? kLowLatencyMs : kStandardLatencyMs;
++    if (hasMmapFlag(portConfig.flags.value())) return kLowLatencyMs;
++    // Capture drivers may cap the period (qdsp6 q6asm: 4096 bytes), which an
++    // 85 ms buffer exceeds: a shorter latency for inputs, when configured
++    if (portConfig.flags.value().getTag() == ::aidl::android::media::audio::common::AudioIoFlags::input) {
++        const int32_t inputMs = ::android::base::GetIntProperty(
++                "ro.hardware.audio.tinyalsa.input_latency_ms", 0);
++        if (inputMs > 0) return inputMs;
++    }
++    return kStandardLatencyMs;
+ }
+ 
+ ndk::ScopedAStatus ModulePrimary::getFlushFromFrameSupport(const AudioPortConfig& in_config,

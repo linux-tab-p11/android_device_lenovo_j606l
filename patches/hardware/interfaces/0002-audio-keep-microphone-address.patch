@@ -1,0 +1,21 @@
+diff --git a/audio/aidl/default/XsdcConversion.cpp b/audio/aidl/default/XsdcConversion.cpp
+index fbda7aa..191ebd5 100644
+--- a/audio/aidl/default/XsdcConversion.cpp
++++ b/audio/aidl/default/XsdcConversion.cpp
+@@ -236,10 +236,14 @@ ConversionResult<AudioDevice> createAudioDevice(
+                                ? AudioDeviceAddress::make<AudioDeviceAddress::Tag::id>(
+                                          xDevicePort.getAddress())
+                                : AudioDeviceAddress{}};
+-    if (device.type.type == AudioDeviceType::IN_MICROPHONE && device.type.connection.empty()) {
++    // Default addresses only for microphones without one: the primary HAL
++    // reads the ALSA card and device from it ("CARD_0_DEV_2")
++    const bool noAddress = !xDevicePort.hasAddress() || xDevicePort.getAddress().empty();
++    if (device.type.type == AudioDeviceType::IN_MICROPHONE && device.type.connection.empty() &&
++        noAddress) {
+         device.address = "bottom";
+     } else if (device.type.type == AudioDeviceType::IN_MICROPHONE_BACK &&
+-               device.type.connection.empty()) {
++               device.type.connection.empty() && noAddress) {
+         device.address = "back";
+     }
+     return device;

@@ -139,6 +139,14 @@ PRODUCT_PACKAGES += \
 PRODUCT_VENDOR_PROPERTIES += \
     ro.hardware.audio.tinyalsa.period_size_multiplier=2
 
+# q6asm wants periods of a multiple of 480 frames, and capture periods of at
+# most 4096 bytes (1024 stereo frames): the microphones' 85 ms buffer gave
+# EINVAL from hw_params. ModulePrimary rounds the buffers up to the step and
+# gives inputs a 20 ms latency, so 960 frame periods (patches/hardware/interfaces 0003)
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.hardware.audio.tinyalsa.period_size_step=480 \
+    ro.hardware.audio.tinyalsa.input_latency_ms=20
+
 # The reference HAL creates its modules from the audio policy configuration
 # and the effects HAL aborts without its own: without them audioserver waits
 # forever and system_server is killed by its watchdog in AudioService.
