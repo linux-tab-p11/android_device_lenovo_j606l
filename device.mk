@@ -61,12 +61,17 @@ PRODUCT_VENDOR_PROPERTIES += \
 # time of GMEM on the A610: RenderEngine on Skia/Vulkan had 65-90% late
 # frames in a desktop window. tune_small lets the autotuner choose for those
 # passes too. Composition then costs the same GPU cycles as on GL (7.2 vs
-# 7.3 M per frame) with less CPU, so RenderEngine runs on Vulkan: desktop
-# window 7-10% late frames (GL 10-12%), full screen 1-2% (GL 2-3%).
+# 7.3 M per frame), desktop window 7-10% late frames (GL 10-12%).
+#
+# RenderEngine stays on GL all the same: Skia/Vulkan with tune_small makes
+# the SoC crash (Qualcomm CrashDump) when plugging the cable in wakes the
+# tablet from suspend, right as the GPU resumes (5 times in about 7 tries;
+# never with GL, nor with Vulkan without tune_small, nor waking with the
+# power key). tune_small stays for the apps, which showed no problem.
 PRODUCT_VENDOR_PROPERTIES += \
     debug.sf.enable_layer_caching=true \
     debug.mesa.tu.autotune.flags=tune_small \
-    debug.renderengine.backend=skiavkthreaded
+    debug.renderengine.backend=skiaglthreaded
 
 # Vulkan for the UI (HWUI on Skia/Vulkan, TARGET_USES_VULKAN in
 # BoardConfig): with the GPU composing every frame it is steadier than GL
