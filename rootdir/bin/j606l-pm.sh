@@ -103,6 +103,13 @@ esac
 	cat /sys/kernel/debug/suspend_stats
 	for f in /sys/kernel/debug/qcom_stats/*; do echo "== $f"; cat $f; done
 	cat /sys/kernel/debug/qcom_rpm_master_stats/*
+	# PSCI domains: the system domain (state with the RPM notified through the
+	# MPM) and the clusters, to see how deep the APSS gets in suspend
+	for d in /sys/kernel/debug/pm_genpd/power-domain-*; do
+		echo "== $d"
+		cat $d/idle_states $d/total_idle_time $d/current_state 2>&1
+	done
+	grep -h . /sys/devices/system/cpu/cpu[04]/cpuidle/state*/name /sys/devices/system/cpu/cpu[04]/cpuidle/state*/usage 2>&1
 	cat /sys/kernel/debug/wakeup_sources
 	cat /proc/interrupts
 	dmesg | grep -i -e suspend -e resume -e wake -e PM: | tail -100
