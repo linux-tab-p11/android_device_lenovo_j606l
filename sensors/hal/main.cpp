@@ -6,6 +6,7 @@
 #include <android/binder_manager.h>
 #include <android/binder_process.h>
 #include <log/log.h>
+#include <unistd.h>
 
 #include "Sensors.h"
 #include "ssc.h"
@@ -22,6 +23,15 @@ int main() {
         ALOGE("sensor hub not found");
         return 1;
     }
+    /*
+     * After an ADSP restart the hub forgets every client and request: start
+     * over. init restarts the service, which waits for the hub again, and
+     * sensorservice reconnects and re-enables its sensors.
+     */
+    client.set_lost_handler([] {
+        ALOGE("sensor hub restarted, exiting");
+        _exit(1);
+    });
     auto sensors = ndk::SharedRefBase::make<Sensors>(client);
     const std::string name = std::string() + Sensors::descriptor + "/default";
     if (AServiceManager_addService(sensors->asBinder().get(), name.c_str()) != STATUS_OK) {

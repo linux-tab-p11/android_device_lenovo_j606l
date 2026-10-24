@@ -95,6 +95,8 @@ class Client {
 
     /* Reports are delivered on the receiving thread */
     void set_handler(Handler h);
+    /* Called on the receiving thread when the service goes away (ADSP restart) */
+    void set_lost_handler(std::function<void()> h);
 
     /*
      * Send a request and wait for its QMI response. wakeup: the hub may wake
@@ -126,6 +128,7 @@ class Client {
     uint16_t txn_ = 1;
     std::map<uint16_t, int> results_; /* txn -> QMI result (0 = success) */
     Handler handler_;
+    std::function<void()> lost_;
     /* Reports kept for wait_event() while someone waits */
     int waiters_ = 0;
     std::vector<Event> pending_;

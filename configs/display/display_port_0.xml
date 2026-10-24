@@ -20,4 +20,52 @@
         </point>
     </screenBrightnessMap>
     <screenBrightnessDefault>0.4</screenBrightnessDefault>
+    <!--
+        Automatic brightness from the LTR578 of the sensor hub: lux to
+        brightness (between the ends of screenBrightnessMap), roughly
+        logarithmic, from 12 nits in the dark to full brightness in daylight.
+        The user's adjustments train the curve on top of this.
+    -->
+    <autoBrightness enabled="true">
+        <luxToBrightnessMapping>
+            <map>
+                <point>
+                    <first>0</first>
+                    <second>0.03</second>
+                </point>
+                <point>
+                    <first>5</first>
+                    <second>0.07</second>
+                </point>
+                <point>
+                    <first>20</first>
+                    <second>0.13</second>
+                </point>
+                <point>
+                    <first>60</first>
+                    <second>0.2</second>
+                </point>
+                <point>
+                    <first>150</first>
+                    <second>0.3</second>
+                </point>
+                <point>
+                    <first>400</first>
+                    <second>0.45</second>
+                </point>
+                <point>
+                    <first>1000</first>
+                    <second>0.62</second>
+                </point>
+                <point>
+                    <first>3000</first>
+                    <second>0.82</second>
+                </point>
+                <point>
+                    <first>10000</first>
+                    <second>1.0</second>
+                </point>
+            </map>
+        </luxToBrightnessMapping>
+    </autoBrightness>
 </displayConfiguration>

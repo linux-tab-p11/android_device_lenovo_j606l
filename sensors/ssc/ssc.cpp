@@ -244,6 +244,11 @@ void Client::close() {
     }
 }
 
+void Client::set_lost_handler(std::function<void()> h) {
+    std::lock_guard<std::mutex> l(mu_);
+    lost_ = std::move(h);
+}
+
 void Client::set_handler(Handler h) {
     std::lock_guard<std::mutex> l(mu_);
     handler_ = std::move(h);
@@ -325,9 +330,17 @@ void Client::rx_loop() {
             /* The SSC going away (ADSP restart) shows up here */
             if (n >= ssize_t(sizeof(qrtr_ctrl_pkt))) {
                 auto* c = reinterpret_cast<const qrtr_ctrl_pkt*>(buf.data());
-                if ((c->cmd == QRTR_TYPE_DEL_SERVER && c->server.port == port_) ||
-                    (c->cmd == QRTR_TYPE_BYE && c->client.node == node_))
+                if ((c->cmd == QRTR_TYPE_DEL_SERVER && c->server.node == node_ &&
+                     c->server.port == port_) ||
+                    (c->cmd == QRTR_TYPE_BYE && c->client.node == node_)) {
                     ALOGW("SSC service went away");
+                    std::function<void()> lost;
+                    {
+                        std::lock_guard<std::mutex> l(mu_);
+                        lost = lost_;
+                    }
+                    if (lost) lost();
+                }
             }
             continue;
         }
