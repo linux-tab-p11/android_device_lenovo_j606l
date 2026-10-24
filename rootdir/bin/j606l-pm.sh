@@ -110,6 +110,23 @@ esac
 		cat $d/idle_states $d/total_idle_time $d/current_state 2>&1
 	done
 	grep -h . /sys/devices/system/cpu/cpu[04]/cpuidle/state*/name /sys/devices/system/cpu/cpu[04]/cpuidle/state*/usage 2>&1
+	# Who leaves votes in the RPM sleep set: domain levels (vddcx, vddmx and
+	# who asks for them), regulators, clocks still prepared or enabled.
+	# The clocks one by one: clk_summary would turn some of them back on
+	# Last votes sent to the RPM, now and in the last suspend (kernel with
+	# the table in smd-rpm.c)
+	echo "== qcom_smd_rpm_votes"
+	cat /sys/kernel/debug/qcom_smd_rpm_votes
+	echo "== pm_genpd_summary"
+	cat /sys/kernel/debug/pm_genpd/pm_genpd_summary
+	echo "== regulator_summary"
+	cat /sys/kernel/debug/regulator/regulator_summary
+	echo "== clocks on (name prepare enable)"
+	for c in /sys/kernel/debug/clk/*/; do
+		p=$(cat $c/clk_prepare_count 2>/dev/null)
+		e=$(cat $c/clk_enable_count 2>/dev/null)
+		[ "$p" != 0 -o "$e" != 0 ] && echo "$(basename $c) $p $e"
+	done
 	cat /sys/kernel/debug/wakeup_sources
 	cat /proc/interrupts
 	dmesg | grep -i -e suspend -e resume -e wake -e PM: | tail -100
