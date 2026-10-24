@@ -243,6 +243,17 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     hexagonrpcd
 
+# Sensors HAL on the ADSP sensor hub (sensors/): BMI220 accelerometer and
+# gyroscope, LTR578 light, TMF8801 proximity, and the hub's virtual sensors
+PRODUCT_PACKAGES += \
+    android.hardware.sensors-service.j606l \
+    ssc-probe
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.sensor.accelerometer.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.accelerometer.xml \
+    frameworks/native/data/etc/android.hardware.sensor.gyroscope.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.gyroscope.xml \
+    frameworks/native/data/etc/android.hardware.sensor.light.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.light.xml \
+    frameworks/native/data/etc/android.hardware.sensor.proximity.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.proximity.xml
+
 # Memory: zram, no ashmem device on mainline (memfd)
 PRODUCT_VENDOR_PROPERTIES += \
     sys.use_memfd=true

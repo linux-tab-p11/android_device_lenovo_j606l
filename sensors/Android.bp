@@ -1,0 +1,48 @@
+// Sensors of the ADSP sensor hub (Qualcomm SSC, QMI over QRTR)
+
+cc_library_static {
+    name: "libssc_j606l",
+    vendor: true,
+    srcs: ["ssc/ssc.cpp"],
+    export_include_dirs: ["ssc"],
+    shared_libs: ["liblog"],
+    cflags: ["-Wall", "-Werror"],
+}
+
+cc_binary {
+    name: "ssc-probe",
+    vendor: true,
+    srcs: ["tools/ssc_probe.cpp"],
+    static_libs: ["libssc_j606l"],
+    shared_libs: ["liblog"],
+    cflags: ["-Wall", "-Werror"],
+}
+
+cc_binary {
+    name: "android.hardware.sensors-service.j606l",
+    vendor: true,
+    relative_install_path: "hw",
+    init_rc: ["hal/android.hardware.sensors-service.j606l.rc"],
+    vintf_fragments: ["hal/android.hardware.sensors-service.j606l.xml"],
+    srcs: [
+        "hal/main.cpp",
+        "hal/Sensors.cpp",
+        "hal/SscSensor.cpp",
+    ],
+    static_libs: [
+        "libssc_j606l",
+        "android.hardware.common-V2-ndk",
+        "android.hardware.common.fmq-V1-ndk",
+    ],
+    shared_libs: [
+        "android.hardware.sensors-V3-ndk",
+        "libbase",
+        "libbinder_ndk",
+        "libcutils",
+        "libfmq",
+        "liblog",
+        "libpower",
+        "libutils",
+    ],
+    cflags: ["-Wall", "-Werror", "-Wthread-safety"],
+}

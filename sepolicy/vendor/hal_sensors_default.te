@@ -1,0 +1,2 @@
+# The sensor hub of the ADSP is a QMI service over QRTR
+allow hal_sensors_default self:qipcrtr_socket create_socket_perms_no_ioctl;
