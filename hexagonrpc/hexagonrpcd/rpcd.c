@@ -29,6 +29,7 @@
 #include <unistd.h>
 #include <signal.h>
 #include <stdbool.h>
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/ioctl.h>
@@ -192,6 +193,7 @@ static void *start_reverse_tunnel(int fd, const char *device_dir, const char *ds
 {
 	struct fastrpc_interface **ifaces;
 	struct hexagonfs_dirent *root_dir;
+	char writable_dir[PATH_MAX];
 	size_t n_ifaces = 3;
 	int ret;
 
@@ -209,7 +211,13 @@ static void *start_reverse_tunnel(int fd, const char *device_dir, const char *ds
 	ifaces[REMOTECTL] = fastrpc_localctl_init(n_ifaces, ifaces);
 
 	// Dynamic interfaces with no hardcoded handle
-	ifaces[1] = fastrpc_apps_std_init(root_dir);
+	/*
+	 * The sensor registry (<device_dir>/sensors/registry, mapped to
+	 * /mnt/vendor/persist/sensors/registry/registry) is updated by the DSP:
+	 * its parent is the one writable directory
+	 */
+	snprintf(writable_dir, sizeof(writable_dir), "%s/sensors", device_dir);
+	ifaces[1] = fastrpc_apps_std_init(root_dir, writable_dir);
 	ifaces[2] = fastrpc_apps_mem_init(fd);
 
 	ret = register_fastrpc_listener(fd);

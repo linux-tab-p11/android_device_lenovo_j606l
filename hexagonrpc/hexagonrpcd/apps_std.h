@@ -25,7 +25,12 @@
 #include "hexagonfs.h"
 #include "listener.h"
 
-struct fastrpc_interface *fastrpc_apps_std_init(struct hexagonfs_dirent *root);
+/*
+ * writable_dir: real directory behind /mnt/vendor/persist/sensors/registry,
+ * the only place the DSP may write (NULL: read-only)
+ */
+struct fastrpc_interface *fastrpc_apps_std_init(struct hexagonfs_dirent *root,
+					      const char *writable_dir);
 void fastrpc_apps_std_deinit(struct fastrpc_interface *iface);
 
 #endif
