@@ -181,6 +181,12 @@ PRODUCT_VENDOR_PROPERTIES += \
     ro.vendor.v4l2_codec2.decoder.supported.vp9=true \
     ro.vendor.v4l2_codec2.encoder.supported.h264=true
 
+# Input surfaces for encoders (screenrecord, camera recording): no Codec2 HAL
+# here provides one and there is no OMX service to fall back to, so CCodec
+# crashed on a null surface. -1 makes it create the surface in process.
+PRODUCT_VENDOR_PROPERTIES += \
+    debug.stagefright.c2inputsurface=-1
+
 # The software codecs. Their store is an AIDL
 # service, which Codec2 only looks for with the AIDL HAL selected: otherwise it
 # asks hwservicemanager, absent here, and apps only get the in-process AAC.
