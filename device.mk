@@ -100,6 +100,15 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.health-service.example
 
+# Off-mode charging: the health HAL draws the battery with minui. Without a
+# pixel format minui allocates an RGB565 framebuffer, which gr_clear() fills
+# with 32-bit pixels: the charger crashed on its first frame, over and over.
+# The panel is portrait: rotate the drawing a quarter turn counterclockwise to
+# match the landscape UI.
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.minui.pixel_format=RGBX_8888 \
+    ro.minui.default_rotation=ROTATION_LEFT
+
 # Power HAL: Lineage's libperfmgr (the Pixel one) with a powerhint.json for
 # the SM6115: CPU/GPU minimum frequencies and the top-app uclamp floor are
 # raised on touch (INTERACTION), app launch and expensive rendering, and left
