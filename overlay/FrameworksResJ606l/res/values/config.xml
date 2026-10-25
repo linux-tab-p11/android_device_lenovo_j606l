@@ -21,4 +21,12 @@
     <bool name="config_automatic_brightness_available">true</bool>
     <!-- Turn the screen on when a cable is plugged in or out, as the stock firmware does -->
     <bool name="config_unplugTurnsOnScreen">true</bool>
+    <!--
+        The visible area of the panel has rounded corners of 15-16 pixels
+        (measured with quarter circles drawn on the framebuffer): mask them
+        with 17, so that no half-visible pixel is left on the edge.
+    -->
+    <dimen name="rounded_corner_radius">17px</dimen>
+    <dimen name="rounded_corner_radius_top">17px</dimen>
+    <dimen name="rounded_corner_radius_bottom">17px</dimen>
 </resources>
