@@ -1,0 +1,90 @@
+--- a/components/include/v4l2_codec2/components/VideoFramePool.h
++++ b/components/include/v4l2_codec2/components/VideoFramePool.h
+@@ -6,6 +6,7 @@
+ #define ANDROID_V4L2_CODEC2_COMPONENTS_VIDEO_FRAME_POOL_H
+ 
+ #include <atomic>
++#include <deque>
+ #include <memory>
+ #include <optional>
+ #include <queue>
+@@ -73,6 +74,8 @@
+     size_t mMaxBufferCount;
+     // Contains known buffer ids that are valid for the pool.
+     std::set<uint32_t> mBuffers;
++    // The same ids, least recently fetched first.
++    std::deque<uint32_t> mBufferOrder;
+ 
+     const ui::Size mSize;
+     const HalPixelFormat mPixelFormat;
+--- a/components/VideoFramePool.cpp
++++ b/components/VideoFramePool.cpp
+@@ -7,6 +7,8 @@
+ 
+ #include <v4l2_codec2/components/VideoFramePool.h>
+ 
++#include <algorithm>
++
+ #include <stdint.h>
+ #include <memory>
+ 
+@@ -172,7 +174,18 @@
+         return false;
+     }
+ 
+-    return true;
++    // The block pool hands out buffers we do not know once the ones we know
++    // are gone, e.g. after the output surface changed: dropping them would
++    // starve the decoder. Forget the least recently fetched buffer instead
++    // and take this one.
++    static size_t sReplaced = 0;
++    if (sReplaced++ % 100 == 0) {
++        ALOGI("%s(): buffer %u replaces %u (%zu replaced so far)", __func__, bufferId,
++              mBufferOrder.front(), sReplaced);
++    }
++    mBuffers.erase(mBufferOrder.front());
++    mBufferOrder.pop_front();
++    return false;
+ }
+ 
+ bool VideoFramePool::getVideoFrame(GetVideoFrameCB cb) {
+@@ -290,7 +303,10 @@
+         // Only pass the frame + id pair if both have successfully been obtained.
+         // Otherwise exit the loop so a nullopt is passed to the client.
+         frameWithBlockId = std::make_pair(std::move(frame), *bufferId);
+-        mBuffers.insert(*bufferId);
++        if (!mBuffers.insert(*bufferId).second) {
++            mBufferOrder.erase(std::find(mBufferOrder.begin(), mBufferOrder.end(), *bufferId));
++        }
++        mBufferOrder.push_back(*bufferId);
+     } else {
+         ALOGE("%s(): Failed to generate VideoFrame or get the buffer id.", __func__);
+     }
+--- a/v4l2/V4L2Decoder.cpp
++++ b/v4l2/V4L2Decoder.cpp
+@@ -904,9 +904,22 @@
+         outputBuffer = mOutputQueue->getFreeBuffer(v4l2BufferId);
+         ALOG_ASSERT(v4l2BufferId == outputBuffer->bufferId());
+     } else {
+-        // If this happens, this is a bug in VideoFramePool. It should never
+-        // provide more blocks than we have V4L2 buffers.
+-        ALOGE("Got more different blocks than we have V4L2 buffers for.");
++        // A new set of blocks, e.g. after the output surface changed: hand
++        // the V4L2 buffer of a known block that is not at the device over to
++        // this one. A DMABUF V4L2 buffer can take another dma-buf at each QBUF.
++        for (auto it = mBlockIdToV4L2Id.begin(); it != mBlockIdToV4L2Id.end(); ++it) {
++            const size_t v4l2Id = it->second;
++            if (mFrameAtDevice.find(v4l2Id) != mFrameAtDevice.end()) continue;
++            outputBuffer = mOutputQueue->getFreeBuffer(v4l2Id);
++            if (!outputBuffer) continue;
++            ALOGV("Block %u takes the V4L2 buffer %zu of block %zu", blockId, v4l2Id, it->first);
++            mBlockIdToV4L2Id.erase(it);
++            mBlockIdToV4L2Id.emplace(blockId, v4l2Id);
++            break;
++        }
++        if (!outputBuffer) {
++            ALOGE("Got more different blocks than we have V4L2 buffers for.");
++        }
+     }
+ 
+     if (!outputBuffer) {
