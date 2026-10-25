@@ -11,3 +11,24 @@ dup3: 1
 clock_nanosleep: 1
 sched_getaffinity: 1
 uname: 1
+# Mesa (GLES on the GPU, for the RGB to NV12 conversion of input surfaces):
+# CPU and memory information, thread affinity and scheduling, file descriptor
+# comparison (kcmp) and its shader disk cache
+sysinfo: 1
+sched_setaffinity: 1
+getcpu: 1
+sched_getparam: 1
+sched_getscheduler: 1
+sched_setscheduler: 1
+getpriority: 1
+membarrier: 1
+kcmp: 1
+statx: 1
+flock: 1
+mkdirat: 1
+renameat: 1
+unlinkat: 1
+fsync: 1
+fdatasync: 1
+set_robust_list: 1
+rseq: 1

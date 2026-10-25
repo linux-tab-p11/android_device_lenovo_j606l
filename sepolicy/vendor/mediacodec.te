@@ -1,0 +1,3 @@
+# The V4L2 Codec2 HAL converts RGB input surfaces to NV12 with the GPU (Mesa)
+allow mediacodec gpu_device:dir search;
+allow mediacodec gpu_device:chr_file rw_file_perms;
