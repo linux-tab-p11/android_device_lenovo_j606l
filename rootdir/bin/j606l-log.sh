@@ -48,6 +48,10 @@ while [ $i -lt 120 ]; do
 		chmod -R a+rX /data/local/tmp/j606l-log
 	fi
 	sync
+	# SELinux denials: logd-auditctl limits audit messages to 5 per second once
+	# the boot completes, and the rest are lost; lift the limit while the
+	# policy is being written (every time: logd-auditctl may come after us)
+	[ "$(getprop sys.boot_completed)" = 1 ] && /system/bin/auditctl -r 0
 	sleep 5
 	i=$((i + 1))
 done
