@@ -52,8 +52,9 @@ BOARD_KERNEL_CMDLINE := \
     androidboot.fstab_suffix=j606l \
     androidboot.boot_devices=soc@0/4804000.ufshc \
     firmware_class.path=/vendor/firmware/
-# Development: userdebug builds honour this, user builds ignore it
-BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
+# SELinux enforcing (the policy is in sepolicy/vendor). To change it, boot
+# permissive (androidboot.selinux=permissive, honoured by userdebug builds),
+# collect the denials, update the policy, and only then go back to enforcing
 
 # Partitions. Development layout: booted with "fastboot boot", system and
 # vendor in our own logical partitions (see fstab.j606l and the README); no
