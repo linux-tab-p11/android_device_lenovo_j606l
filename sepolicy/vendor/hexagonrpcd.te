@@ -1,0 +1,16 @@
+# j606l-sensors.sh and hexagonrpcd (as root): the files of the ADSP sensor
+# hub, over FastRPC
+allow hexagonrpcd vendor_toolbox_exec:file rx_file_perms;
+allow hexagonrpcd hexagonrpcd_exec:file rx_file_perms;
+allow hexagonrpcd fastrpc_device:chr_file rw_file_perms;
+allow hexagonrpcd hexagonrpcd_data_file:dir create_dir_perms;
+allow hexagonrpcd hexagonrpcd_data_file:file create_file_perms;
+allow hexagonrpcd hexagonrpcd_data_file:lnk_file create_file_perms;
+# The factory registry is copied from the persist partition, the
+# configuration is linked from /vendor/etc/sensors
+r_dir_file(hexagonrpcd, mnt_vendor_file)
+r_dir_file(hexagonrpcd, vendor_configs_file)
+# The machine's compatible string and model, for the sensor hub's platform files
+r_dir_file(hexagonrpcd, sysfs_dt_machine)
+
+allow hexagonrpcd kmsg_debug_device:chr_file { getattr ioctl write };

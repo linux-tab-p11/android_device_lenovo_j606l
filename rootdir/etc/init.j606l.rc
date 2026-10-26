@@ -44,7 +44,8 @@ on post-fs-data
     mkdir /data/vendor/j606l-audio 0755 audioserver audio
     start j606l_audio
     # The time, from the read-only RTC and an offset kept in /data (j606l-rtc.sh)
-    mkdir /data/vendor/rtc 0700 system system
+    # 0770: the restore below runs as root, group system
+    mkdir /data/vendor/rtc 0770 system system
     exec - root system -- /vendor/bin/j606l-rtc.sh restore
     start j606l_rtc
     # Files of the ADSP sensor hub (j606l-sensors.sh); init restarts it
@@ -171,6 +172,9 @@ service wpa_supplicant /vendor/bin/hw/wpa_supplicant \
     interface aidl android.hardware.wifi.supplicant.ISupplicant/default
     socket wpa_wlan0 dgram 660 wifi wifi
     class main
+    user wifi
+    group wifi net_raw net_admin
+    capabilities NET_RAW NET_ADMIN
     disabled
     oneshot
 

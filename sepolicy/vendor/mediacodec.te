@@ -1,3 +1,9 @@
 # The V4L2 Codec2 HAL converts RGB input surfaces to NV12 with the GPU (Mesa)
 allow mediacodec gpu_device:dir search;
 allow mediacodec gpu_device:chr_file rw_file_perms;
+
+# Fast message queues of the apps (Codec2 input and output work)
+allow mediacodec appdomain:memfd_file { getattr map read write };
+# The EGL loader and Mesa look up platform properties (persist.graphics.egl,
+# ro.zygote, mesa.*), which a vendor process may not read: the defaults do
+dontaudit mediacodec { default_prop graphics_config_writable_prop zygote_config_prop }:file r_file_perms;

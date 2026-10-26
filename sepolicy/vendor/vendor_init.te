@@ -1,0 +1,4 @@
+# init.j606l.rc sets our properties (vendor.j606l.bdaddr, .pmdump)
+set_prop(vendor_init, vendor_j606l_prop)
+# vendor.minigbm.debug from the vendor build.prop
+set_prop(vendor_init, vendor_graphics_prop)

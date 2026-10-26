@@ -1,0 +1,19 @@
+# Firmware under /vendor/firmware, loaded by the kernel and served to the
+# modem by tqftpserv
+type vendor_firmware_file, vendor_file_type, file_type;
+
+# Data of our services in /data/vendor
+type tqftpserv_vendor_data_file, file_type, data_file_type;
+type j606l_rtc_data_file, file_type, data_file_type;
+type j606l_audio_data_file, file_type, data_file_type;
+type hexagonrpcd_data_file, file_type, data_file_type;
+
+# sysfs
+type sysfs_remoteproc, sysfs_type, fs_type;
+type sysfs_firmware_path, sysfs_type, fs_type;
+# Driver bind/unbind files and frame buffer console, written by j606l-hw.sh
+type sysfs_j606l_hw, sysfs_type, fs_type;
+# Address and size of the modem's shared memory (rmtfs)
+type sysfs_rmtfs, sysfs_type, fs_type;
+# The machine's compatible string and model in the device tree (hexagonrpcd)
+type sysfs_dt_machine, sysfs_type, fs_type;

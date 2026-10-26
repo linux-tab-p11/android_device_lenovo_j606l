@@ -1,0 +1,69 @@
+# GPU and display controller: apps read their uevent (libdrm), the power HAL
+# sets the GPU's minimum frequency
+genfscon sysfs /devices/platform/soc@0/5900000.gpu                      u:object_r:sysfs_gpu:s0
+genfscon sysfs /devices/platform/soc@0/5e00000.display-subsystem        u:object_r:sysfs_gpu:s0
+
+# Backlight (light HAL, drm_hwcomposer)
+genfscon sysfs /class/backlight                                         u:object_r:sysfs_leds:s0
+genfscon sysfs /devices/platform/soc@0/4ac0000.geniqup/4a84000.i2c/i2c-1/1-0036/backlight u:object_r:sysfs_leds:s0
+
+# Battery (MM8013 fuel gauge), charger (PMI632) and USB-C port (health HAL)
+genfscon sysfs /class/power_supply                                      u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/soc@0/4ac0000.geniqup/4a80000.i2c/i2c-0/0-0055/power_supply u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/soc@0/4ac0000.geniqup/4a80000.i2c/i2c-0/0-0022/power_supply u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/soc@0/1c40000.spmi/spmi-0/0-02/1c40000.spmi:pmic@2:charger@1000/power_supply u:object_r:sysfs_batteryinfo:s0
+
+# PMIC RTC (j606l-rtc.sh)
+genfscon sysfs /devices/platform/soc@0/1c40000.spmi/spmi-0/0-00/1c40000.spmi:pmic@0:rtc@6000/rtc u:object_r:sysfs_rtc:s0
+
+# Remote processors (modem, ADSP, CDSP): started by j606l-hw.sh and rmtfs
+genfscon sysfs /class/remoteproc                                        u:object_r:sysfs_remoteproc:s0
+genfscon sysfs /devices/platform/soc@0/6080000.remoteproc/remoteproc    u:object_r:sysfs_remoteproc:s0
+genfscon sysfs /devices/platform/soc@0/a400000.remoteproc/remoteproc    u:object_r:sysfs_remoteproc:s0
+genfscon sysfs /devices/platform/soc@0/b300000.remoteproc/remoteproc    u:object_r:sysfs_remoteproc:s0
+genfscon sysfs /devices/platform/soc@0/6080000.remoteproc/modalias      u:object_r:sysfs_remoteproc:s0
+genfscon sysfs /devices/platform/soc@0/a400000.remoteproc/modalias      u:object_r:sysfs_remoteproc:s0
+genfscon sysfs /devices/platform/soc@0/b300000.remoteproc/modalias      u:object_r:sysfs_remoteproc:s0
+
+# Wakeup sources (system_suspend reads their statistics); the numbers of the
+# wakeupN directories change, the prefix "wakeup" matches them all
+genfscon sysfs /devices/platform/gpio-keys/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/1c40000.spmi/spmi-0/0-00/1c40000.spmi:pmic@0:pon@800/1c40000.spmi:pmic@0:pon@800:pwrkey/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/1c40000.spmi/spmi-0/0-00/1c40000.spmi:pmic@0:rtc@6000/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/1c40000.spmi/spmi-0/0-00/1c40000.spmi:pmic@0:rtc@6000/rtc/rtc0/alarmtimer.0.auto/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/1c40000.spmi/spmi-0/0-02/1c40000.spmi:pmic@2:charger@1000/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/1c40000.spmi/spmi-0/0-02/1c40000.spmi:pmic@2:charger@1000/power_supply/pmi632-charger/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/4411000.thermal-sensor/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/4ac0000.geniqup/4a80000.i2c/i2c-0/0-0022/power_supply/tcpm-source-psy-0-0022/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/4ac0000.geniqup/4a80000.i2c/i2c-0/0-0055/power_supply/mm8013/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/4ac0000.geniqup/4a80000.i2c/i2c-0/0-0060/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/4ac0000.geniqup/4a84000.i2c/i2c-1/1-0061/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/4ac0000.geniqup/4a8c000.serial/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/4e00000.usb/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/5840000.ipa/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/6080000.remoteproc/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/a400000.remoteproc/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/b300000.remoteproc/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/c800000.wifi/wakeup u:object_r:sysfs_wakeup:s0
+
+# Firmware search path (tqftpserv)
+genfscon sysfs /module/firmware_class/parameters/path                   u:object_r:sysfs_firmware_path:s0
+
+# Drivers bound again once their firmware is readable, and the frame buffer
+# console (j606l-hw.sh)
+genfscon sysfs /bus/platform/drivers/qcom-venus                         u:object_r:sysfs_j606l_hw:s0
+genfscon sysfs /bus/platform/drivers/qcom-camss                         u:object_r:sysfs_j606l_hw:s0
+genfscon sysfs /bus/platform/drivers/ipa                                u:object_r:sysfs_j606l_hw:s0
+genfscon sysfs /bus/spi/drivers/himax-hx83102e                          u:object_r:sysfs_j606l_hw:s0
+genfscon sysfs /bus/serial/drivers/hci_uart_qca                         u:object_r:sysfs_j606l_hw:s0
+genfscon sysfs /devices/virtual/vtconsole                               u:object_r:sysfs_j606l_hw:s0
+
+# Shared memory of the modem's remote file system (rmtfs)
+genfscon sysfs /devices/platform/89b01000.memory/rmtfs                  u:object_r:sysfs_rmtfs:s0
+
+# The machine's compatible string and model (hexagonrpcd)
+genfscon sysfs /firmware/devicetree/base/compatible                     u:object_r:sysfs_dt_machine:s0
+genfscon sysfs /firmware/devicetree/base/model                          u:object_r:sysfs_dt_machine:s0
+
+# UFS disks: init.rc writes queue/discard_max_bytes of userdata
+genfscon sysfs /devices/platform/soc@0/4804000.ufshc/host0/target0:0:0  u:object_r:sysfs_devices_block:s0

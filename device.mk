@@ -282,8 +282,9 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.sensor.light.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.light.xml \
     frameworks/native/data/etc/android.hardware.sensor.proximity.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.proximity.xml
 
-# Memory: zram, no ashmem device on mainline (memfd)
-PRODUCT_VENDOR_PROPERTIES += \
+# Memory: zram, no ashmem device on mainline (memfd). A system property:
+# vendor_init may not set it
+PRODUCT_SYSTEM_PROPERTIES += \
     sys.use_memfd=true
 
 # Development: adb without authorization on userdebug

@@ -1,0 +1,6 @@
+# memfds get their own class (memfd_file), labeled with the domain that
+# creates them, as the platform rules already expect. Without it a memfd of a
+# domain with no tmpfs type is plain "tmpfs", which nobody may share. Other
+# devices still use ashmem; the mainline kernel has none, so every shared
+# memory region (FMQ, ashmem in libcutils, ...) is a memfd here.
+policycap memfd_class;

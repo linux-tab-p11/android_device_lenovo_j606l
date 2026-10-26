@@ -1,0 +1,2 @@
+# The non-secure KeyMint takes the serial number for its attestation ids
+get_prop(hal_keymint_default, serialno_prop)

@@ -1,0 +1,4 @@
+vendor.j606l.                u:object_r:vendor_j606l_prop:s0
+vendor.usb.controller        u:object_r:vendor_j606l_prop:s0 exact string
+vendor.mesa.                 u:object_r:vendor_graphics_prop:s0
+vendor.minigbm.               u:object_r:vendor_graphics_prop:s0

@@ -1,0 +1,5 @@
+# Our own properties (vendor.j606l.*, vendor.usb.controller)
+vendor_internal_prop(vendor_j606l_prop)
+# Options of Mesa (vendor.mesa.*) and minigbm (vendor.minigbm.debug), looked
+# up by every process that loads them
+vendor_public_prop(vendor_graphics_prop)

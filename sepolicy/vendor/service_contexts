@@ -1,0 +1,5 @@
+# minigbm's gralloc mapper, used by every process that handles graphic buffers
+mapper/minigbm                                                  u:object_r:hal_graphics_mapper_service:s0
+# The shared secret of the non-secure gatekeeper: its own service type, as on
+# goldfish (only KeyMint servers may add hal_sharedsecret_service)
+android.hardware.security.sharedsecret.ISharedSecret/gatekeeper u:object_r:hal_gatekeeper_service:s0

@@ -1,0 +1,35 @@
+# j606l-hw.sh (as root, from init): starts the DSPs, binds again the drivers
+# whose firmware was not readable at probe time
+allow j606l_hw vendor_toolbox_exec:file rx_file_perms;
+r_dir_file(j606l_hw, sysfs_remoteproc)
+allow j606l_hw sysfs_remoteproc:file w_file_perms;
+r_dir_file(j606l_hw, sysfs_j606l_hw)
+allow j606l_hw sysfs_j606l_hw:file w_file_perms;
+# Opens the render node once, so that the GPU loads its firmware
+allow j606l_hw gpu_device:dir r_dir_perms;
+allow j606l_hw gpu_device:chr_file r_file_perms;
+get_prop(j606l_hw, vendor_j606l_prop)
+
+# j606l-wlan.sh (as root): the modem, then Bluetooth once wlan0 is there
+set_prop(j606l_hw, vendor_j606l_prop)
+r_dir_file(j606l_hw, sysfs_net)
+
+# j606l-rtc.sh (as system, restore as root): the time from the RTC and the
+# offset in /data/vendor/rtc
+r_dir_file(j606l_hw, sysfs_rtc)
+allow j606l_hw j606l_rtc_data_file:dir rw_dir_perms;
+allow j606l_hw j606l_rtc_data_file:file create_file_perms;
+allow j606l_hw self:capability sys_time;
+
+# j606l-audio.sh (as audioserver): mixer routes, and their dump in
+# /data/vendor/j606l-audio
+allow j606l_hw vendor_file:file rx_file_perms;
+allow j606l_hw audio_device:dir r_dir_perms;
+allow j606l_hw audio_device:chr_file rw_file_perms;
+allow j606l_hw j606l_audio_data_file:dir rw_dir_perms;
+allow j606l_hw j606l_audio_data_file:file create_file_perms;
+
+allow j606l_hw kmsg_debug_device:chr_file { getattr ioctl write };
+
+# Writing to the vtconsole bind file needs CAP_SYS_ADMIN
+allow j606l_hw self:capability sys_admin;

@@ -1,5 +1,4 @@
-# Domains for our services. No allow rules yet: the device runs permissive
-# during development and the denials collected there will become the policy.
+# Domains for our services; their rules are in <domain>.te
 type tqftpserv, domain;
 type tqftpserv_exec, exec_type, vendor_file_type, file_type;
 init_daemon_domain(tqftpserv)
@@ -25,6 +24,7 @@ type j606l_debug, domain;
 type j606l_debug_exec, exec_type, vendor_file_type, file_type;
 init_daemon_domain(j606l_debug)
 
-# Lenovo persist partition (factory Bluetooth/Wi-Fi addresses, sensor
-# registry): the type comes from the Qualcomm policy, not AOSP's
-type persist_file, file_type;
+# FastRPC daemon serving the files of the ADSP sensor hub (registry, configs)
+type hexagonrpcd, domain;
+type hexagonrpcd_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(hexagonrpcd)

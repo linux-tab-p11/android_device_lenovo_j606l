@@ -1,0 +1,14 @@
+# Remote file system of the modem: its EFS partitions, through a shared
+# memory region, requests over QRTR
+allow rmtfs self:qipcrtr_socket create_socket_perms_no_ioctl;
+allow rmtfs self:capability net_admin;
+allow rmtfs rmtfs_mem_device:chr_file rw_file_perms;
+r_dir_file(rmtfs, sysfs_rmtfs)
+allow rmtfs block_device:dir search;
+allow rmtfs modem_efs_block_device:blk_file rw_file_perms;
+
+# Starts the modem (-s), once the EFS is served
+r_dir_file(rmtfs, sysfs_remoteproc)
+allow rmtfs sysfs_remoteproc:file w_file_perms;
+
+allow rmtfs kmsg_debug_device:chr_file { getattr ioctl write };

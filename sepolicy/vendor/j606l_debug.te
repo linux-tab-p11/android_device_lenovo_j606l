@@ -1,0 +1,11 @@
+# The debug tools read the state of the whole system every few seconds (all
+# properties, every process, the logs, debugfs). They are not meant to get a
+# policy of their own: keep them out of the audit log, so that they do not
+# bury the denials of the services, and let them run in permissive mode only.
+dontaudit j606l_debug { property_type file_type fs_type dev_type }:{ file dir lnk_file chr_file sock_file } *;
+dontaudit j606l_debug domain:{ dir file lnk_file } *;
+dontaudit j606l_debug domain:process *;
+dontaudit j606l_debug domain:unix_stream_socket connectto;
+dontaudit j606l_debug kernel:system syslog_read;
+dontaudit j606l_debug self:capability *;
+dontaudit j606l_debug self:netlink_audit_socket *;

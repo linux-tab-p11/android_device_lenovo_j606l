@@ -1,0 +1,9 @@
+# Sets the factory Bluetooth address (from the persist partition) on hci0
+allow set_bdaddr self:bluetooth_socket create_socket_perms_no_ioctl;
+allow set_bdaddr self:capability net_admin;
+allow set_bdaddr set_bdaddr_exec:file rx_file_perms;
+allow set_bdaddr vendor_toolbox_exec:file rx_file_perms;
+r_dir_file(set_bdaddr, mnt_vendor_file)
+r_dir_file(set_bdaddr, sysfs_bluetooth_writable)
+# Tells j606l-wlan.sh that it is done (vendor.j606l.bdaddr)
+set_prop(set_bdaddr, vendor_j606l_prop)

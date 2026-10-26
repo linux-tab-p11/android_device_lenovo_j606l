@@ -1,0 +1,2 @@
+# The audio HAL calls its own binder services (stream callbacks)
+binder_call(hal_audio_default, hal_audio_default)

@@ -9,7 +9,7 @@
 # 2. start tqftpserv and rmtfs, that is the modem;
 # 3. wait for wlan0 (60 s at most), then start the Bluetooth HAL.
 for i in $(/vendor/bin/seq 30); do
-	[ "$(/vendor/bin/getprop init.svc.set_bdaddr)" = stopped ] && break
+	[ "$(/vendor/bin/getprop vendor.j606l.bdaddr)" = done ] && break
 	/vendor/bin/sleep 1
 done
 /vendor/bin/sleep 5

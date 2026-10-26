@@ -1,0 +1,6 @@
+# FastRPC channel to the ADSP (sensor hub files, hexagonrpcd)
+type fastrpc_device, dev_type;
+# Shared memory with the modem for its remote file system (rmtfs)
+type rmtfs_mem_device, dev_type;
+# Modem EFS partitions (modemst1, modemst2, fsg, fsc), served by rmtfs
+type modem_efs_block_device, dev_type;

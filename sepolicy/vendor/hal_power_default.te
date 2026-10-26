@@ -1,0 +1,7 @@
+# libperfmgr looks for a thermal HAL, which this device does not have
+dontaudit hal_power_default hal_thermal_service:service_manager find;
+
+# configs/powerhint.json: the minimum frequency of the CPUs and of the GPU
+allow hal_power_default sysfs_devices_system_cpu:file rw_file_perms;
+r_dir_file(hal_power_default, sysfs_gpu)
+allow hal_power_default sysfs_gpu:file rw_file_perms;

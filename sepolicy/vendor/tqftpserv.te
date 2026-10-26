@@ -1,0 +1,12 @@
+# TFTP server of the modem (QRTR)
+allow tqftpserv self:qipcrtr_socket create_socket_perms_no_ioctl;
+
+# The modem's files: its configuration from /vendor/firmware, the files it
+# writes in /data/vendor/tmp/tqftpserv
+r_dir_file(tqftpserv, vendor_firmware_file)
+allow tqftpserv tqftpserv_vendor_data_file:dir create_dir_perms;
+allow tqftpserv tqftpserv_vendor_data_file:file create_file_perms;
+r_dir_file(tqftpserv, sysfs_firmware_path)
+r_dir_file(tqftpserv, sysfs_remoteproc)
+
+allow tqftpserv kmsg_debug_device:chr_file { getattr ioctl write };

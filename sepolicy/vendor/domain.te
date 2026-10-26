@@ -1,0 +1,3 @@
+# Mesa and minigbm look up their options (vendor.mesa.*, vendor.minigbm.*) in
+# every process that loads them
+get_prop(domain, vendor_graphics_prop)

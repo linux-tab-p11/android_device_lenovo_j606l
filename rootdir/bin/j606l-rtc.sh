@@ -5,6 +5,8 @@
 #   save:    save the offset (at shutdown)
 #   watch:   save the offset every minute if the system time has changed
 F=/data/vendor/rtc/offset
+# Readable by the restore at boot too (root, group system)
+umask 007
 R=/sys/class/rtc/rtc0/since_epoch
 
 offset() {
@@ -32,6 +34,7 @@ save)
 	save
 	;;
 watch)
+	chmod 0660 $F 2>/dev/null
 	while :; do
 		save
 		sleep 60
