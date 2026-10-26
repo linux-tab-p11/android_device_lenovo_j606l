@@ -88,6 +88,9 @@ TARGET_COPY_OUT_ODM := vendor/odm
 # /usr/local/bin.
 BOARD_MESA3D_USES_MESON_BUILD := true
 BOARD_MESA3D_GALLIUM_DRIVERS := freedreno
+# Build host tools newer than the distribution's (meson, glslang), from the
+# environment: MESA3D_TOOLS_PATH=<dir> on the build command line
+BOARD_MESA3D_TOOLS_PATH := $(MESA3D_TOOLS_PATH)
 BOARD_MESA3D_VULKAN_DRIVERS := freedreno
 # Build actions have no network: never let meson download optional wraps
 BOARD_MESA3D_MESON_ARGS := --wrap-mode=nodownload
