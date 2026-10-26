@@ -19,6 +19,11 @@
     <bool name="config_showNavigationBar">true</bool>
     <!-- Light sensor on the sensor hub: offer adaptive brightness -->
     <bool name="config_automatic_brightness_available">true</bool>
+    <!--
+        The Hall sensor of the cover reports SW_LID (gpio-keys): closing the
+        cover puts the device to sleep, opening it wakes it up
+    -->
+    <bool name="config_lidControlsSleep">true</bool>
     <!-- Turn the screen on when a cable is plugged in or out, as the stock firmware does -->
     <bool name="config_unplugTurnsOnScreen">true</bool>
     <!--
