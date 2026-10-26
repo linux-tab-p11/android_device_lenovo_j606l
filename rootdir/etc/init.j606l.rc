@@ -68,9 +68,10 @@ on init
     write /dev/cpuset/top-app/cpus 0-7
 
 on boot
-    # Backlight, for the light HAL (runs as system)
+    # Backlight, for the light HAL and drm_hwcomposer (bl_power), both system
     chown system system /sys/class/backlight/sgm37604a/brightness
     chown system system /sys/class/backlight/sgm37604a/max_brightness
+    chown system system /sys/class/backlight/sgm37604a/bl_power
     # The top-app uclamp floor is set by the power HAL (configs/powerhint.json):
     # 50% while the user touches the screen, low otherwise
 
