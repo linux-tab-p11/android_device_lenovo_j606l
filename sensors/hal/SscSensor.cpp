@@ -106,8 +106,16 @@ bool scalarFirst(const SscSensor&, const ssc::Event& e, Event& out) {
     return true;
 }
 
-/* sns_proximity event: 1 near (0 far, 1 near), 2 raw distance, 3 status */
+/*
+ * sns_proximity event: 1 near (0 far, 1 near). The TMF8801 is a time of
+ * flight sensor with a wide field of view: a hand moving over the screen can
+ * read "near" for a single sample (about 190 ms), and during a swipe that is
+ * enough for SystemUI's falsing classifier to take the unlock for an
+ * accidental touch and show the lock screen again. Report "near" only when the
+ * next sample confirms it; "far" goes out at once.
+ */
 bool proximity(const SscSensor& s, const ssc::Event& e, Event& out) {
+    static bool pendingNear = false;
     if (e.msg_id != ssc::MSG_PROX_EVENT) return false;
     ssc::pb::Reader r(e.payload);
     ssc::pb::Field f;
@@ -115,6 +123,11 @@ bool proximity(const SscSensor& s, const ssc::Event& e, Event& out) {
     while (r.next(f))
         if (f.number == 1 && f.type == ssc::pb::VARINT) near = f.as_int();
     if (near < 0) return false;
+    if (near && !pendingNear) {
+        pendingNear = true;
+        return false;
+    }
+    pendingNear = near;
     out.payload.set<Event::EventPayload::scalar>(near ? 0.0f : s.info().maxRange);
     return true;
 }
