@@ -17,3 +17,5 @@ type sysfs_j606l_hw, sysfs_type, fs_type;
 type sysfs_rmtfs, sysfs_type, fs_type;
 # The machine's compatible string and model in the device tree (hexagonrpcd)
 type sysfs_dt_machine, sysfs_type, fs_type;
+# ath10k's mac_address parameter (j606l-wlan.sh)
+type sysfs_ath10k_mac, sysfs_type, fs_type;

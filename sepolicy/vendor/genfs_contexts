@@ -67,3 +67,6 @@ genfscon sysfs /firmware/devicetree/base/model                          u:object
 
 # UFS disks: init.rc writes queue/discard_max_bytes of userdata
 genfscon sysfs /devices/platform/soc@0/4804000.ufshc/host0/target0:0:0  u:object_r:sysfs_devices_block:s0
+
+# MAC address for ath10k, from the persist partition (j606l-wlan.sh)
+genfscon sysfs /module/ath10k_core/parameters/mac_address               u:object_r:sysfs_ath10k_mac:s0

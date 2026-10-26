@@ -13,6 +13,9 @@ get_prop(j606l_hw, vendor_j606l_prop)
 # j606l-wlan.sh (as root): the modem, then Bluetooth once wlan0 is there
 set_prop(j606l_hw, vendor_j606l_prop)
 r_dir_file(j606l_hw, sysfs_net)
+# and the factory Wi-Fi MAC address from persist to ath10k
+r_dir_file(j606l_hw, mnt_vendor_file)
+allow j606l_hw sysfs_ath10k_mac:file { getattr w_file_perms };
 
 # j606l-rtc.sh (as system, restore as root): the time from the RTC and the
 # offset in /data/vendor/rtc
