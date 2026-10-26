@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        The Wi-Fi HAL changes the MAC address of wlan0 (with the interface
+        down), so the framework can use a random MAC address per network
+    -->
+    <bool name="config_wifi_connected_mac_randomization_supported">true</bool>
+</resources>

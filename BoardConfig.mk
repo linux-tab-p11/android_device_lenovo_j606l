@@ -105,7 +105,11 @@ $(call soong_config_set_bool,lineagelight,scan_for_backlight_devices,true)
 # minigbm with its msm backend (Adreno, display on the msm DRM device)
 $(call soong_config_set,minigbm,platform,msm)
 
-# Wi-Fi: ath10k through nl80211, no vendor Wi-Fi HAL
+# Wi-Fi: ath10k through nl80211. The AIDL Wi-Fi HAL with goldfish's legacy HAL
+# ("emulator"), which only speaks plain nl80211: Qualcomm's (qcwcn) needs QCA
+# vendor commands that the mainline driver does not have. With the HAL the
+# framework gets the factory MAC address and randomizes the MAC per network.
+BOARD_WLAN_DEVICE := emulator
 WPA_SUPPLICANT_VERSION := VER_0_8_X
 BOARD_WPA_SUPPLICANT_DRIVER := NL80211
 BOARD_HOSTAPD_DRIVER := NL80211

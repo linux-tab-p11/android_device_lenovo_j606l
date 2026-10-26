@@ -199,15 +199,18 @@ PRODUCT_COPY_FILES += \
     frameworks/av/media/libstagefright/data/media_codecs_google_c2_audio.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_c2_audio.xml \
     frameworks/av/media/libstagefright/data/media_codecs_google_c2_video.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_c2_video.xml
 
-# Display: brightness map of the built-in panel (port 0) and its minimum
+# Resource overlays of the framework and of the Wi-Fi module
 PRODUCT_PACKAGES += \
-    FrameworksResJ606l
+    FrameworksResJ606l \
+    WifiResJ606l
 
+# Display: brightness map of the built-in panel (port 0) and its minimum
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/configs/display/display_port_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/displayconfig/display_port_0.xml
 
 # Wi-Fi (ath10k, nl80211)
 PRODUCT_PACKAGES += \
+    android.hardware.wifi-service \
     wpa_supplicant \
     wpa_supplicant.conf
 

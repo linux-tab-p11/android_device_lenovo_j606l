@@ -1,0 +1,4 @@
+# goldfish's legacy Wi-Fi HAL (nl80211) watches the interfaces over rtnetlink
+allow hal_wifi_default self:netlink_route_socket { create_socket_perms_no_ioctl nlmsg_read nlmsg_write };
+# The Wi-Fi HAL publishes the firmware and driver versions
+set_prop(hal_wifi_default, vendor_wifi_prop)
