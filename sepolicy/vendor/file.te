@@ -19,3 +19,5 @@ type sysfs_rmtfs, sysfs_type, fs_type;
 type sysfs_dt_machine, sysfs_type, fs_type;
 # ath10k's mac_address parameter (j606l-wlan.sh)
 type sysfs_ath10k_mac, sysfs_type, fs_type;
+# charge_behaviour of the charger (LineageOS charging control)
+type sysfs_charge_control, sysfs_type, fs_type;

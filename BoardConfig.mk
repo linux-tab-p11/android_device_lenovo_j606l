@@ -103,6 +103,12 @@ TARGET_USES_HWC2 := true
 # Lineage light HAL does not list, so let it scan the class
 $(call soong_config_set_bool,lineagelight,scan_for_backlight_devices,true)
 
+# Charging control (LineageOS health HAL): the PMI632 charger stops charging
+# and keeps powering the device with charge_behaviour "inhibit-charge"
+$(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class/power_supply/pmi632-charger/charge_behaviour)
+$(call soong_config_set,lineage_health,charging_control_charging_enabled,auto)
+$(call soong_config_set,lineage_health,charging_control_charging_disabled,inhibit-charge)
+
 # minigbm with its msm backend (Adreno, display on the msm DRM device)
 $(call soong_config_set,minigbm,platform,msm)
 

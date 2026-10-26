@@ -96,9 +96,11 @@ PRODUCT_PACKAGES += \
     android.hardware.security.keymint-service.nonsecure \
     com.android.hardware.gatekeeper.nonsecure
 
-# Health (battery from /sys/class/power_supply)
+# Health (battery from /sys/class/power_supply), and LineageOS' charging
+# control (charge limit) on the charger's charge_behaviour
 PRODUCT_PACKAGES += \
-    android.hardware.health-service.example
+    android.hardware.health-service.example \
+    vendor.lineage.health-service.default
 
 # Off-mode charging: the health HAL draws the battery with minui. Without a
 # pixel format minui allocates an RGB565 framebuffer, which gr_clear() fills

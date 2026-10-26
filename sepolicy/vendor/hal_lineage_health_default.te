@@ -1,0 +1,4 @@
+# Charging control: stops and resumes charging with charge_behaviour of the
+# charger, through /sys/class/power_supply
+r_dir_file(hal_lineage_health_default, sysfs_batteryinfo)
+allow hal_lineage_health_default sysfs_charge_control:file rw_file_perms;

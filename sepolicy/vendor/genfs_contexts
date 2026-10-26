@@ -70,3 +70,6 @@ genfscon sysfs /devices/platform/soc@0/4804000.ufshc/host0/target0:0:0  u:object
 
 # MAC address for ath10k, from the persist partition (j606l-wlan.sh)
 genfscon sysfs /module/ath10k_core/parameters/mac_address               u:object_r:sysfs_ath10k_mac:s0
+
+# Charging control: charge_behaviour of the PMI632 charger (LineageOS health HAL)
+genfscon sysfs /devices/platform/soc@0/1c40000.spmi/spmi-0/0-02/1c40000.spmi:pmic@2:charger@1000/power_supply/pmi632-charger/charge_behaviour u:object_r:sysfs_charge_control:s0
