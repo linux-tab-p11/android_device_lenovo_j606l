@@ -1,0 +1,28 @@
+cc_library_static {
+    name: "libdumpstate_j606l_sysfs",
+    vendor: true,
+    host_supported: true,
+    srcs: ["SysfsDump.cpp"],
+    export_include_dirs: ["."],
+}
+
+cc_binary {
+    name: "android.hardware.dumpstate-service.j606l",
+    vendor: true,
+    relative_install_path: "hw",
+    init_rc: ["android.hardware.dumpstate-service.j606l.rc"],
+    vintf_fragments: ["android.hardware.dumpstate-service.j606l.xml"],
+    srcs: ["Dumpstate.cpp"],
+    static_libs: ["libdumpstate_j606l_sysfs"],
+    shared_libs: [
+        "libbase",
+        "libbinder_ndk",
+        "android.hardware.dumpstate-V1-ndk",
+    ],
+}
+
+cc_test_host {
+    name: "dumpstate_j606l_sysfs_test",
+    srcs: ["SysfsDumpTest.cpp"],
+    static_libs: ["libdumpstate_j606l_sysfs"],
+}

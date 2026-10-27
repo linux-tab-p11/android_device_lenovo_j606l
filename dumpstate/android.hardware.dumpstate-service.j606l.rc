@@ -1,0 +1,7 @@
+service vendor.dumpstate.j606l /vendor/bin/hw/android.hardware.dumpstate-service.j606l
+    class hal
+    user system
+    group system
+    interface aidl android.hardware.dumpstate.IDumpstateDevice/default
+    oneshot
+    disabled

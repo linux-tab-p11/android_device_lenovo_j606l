@@ -100,6 +100,10 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.power.stats-service.j606l
 
+# Dumpstate HAL: the board's part of bug reports (sysfs state of the hardware)
+PRODUCT_PACKAGES += \
+    android.hardware.dumpstate-service.j606l
+
 # USB HAL: Type-C port status and role switching from the typec class (tcpm)
 PRODUCT_PACKAGES += \
     android.hardware.usb-service.example

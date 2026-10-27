@@ -1,0 +1,13 @@
+# The board's part of bug reports: state of the hardware in sysfs and procfs
+r_dir_file(hal_dumpstate_default, sysfs_remoteproc)
+r_dir_file(hal_dumpstate_default, sysfs_thermal)
+r_dir_file(hal_dumpstate_default, sysfs_batteryinfo)
+r_dir_file(hal_dumpstate_default, sysfs_typec)
+r_dir_file(hal_dumpstate_default, sysfs_suspend_stats)
+r_dir_file(hal_dumpstate_default, sysfs_wakeup_reasons)
+r_dir_file(hal_dumpstate_default, sysfs_wakeup)
+# The RTC alarm timer's wakeup source is under the RTC
+r_dir_file(hal_dumpstate_default, sysfs_rtc)
+r_dir_file(hal_dumpstate_default, sysfs_gpu)
+allow hal_dumpstate_default proc_interrupts:file r_file_perms;
+allow hal_dumpstate_default proc_meminfo:file r_file_perms;
