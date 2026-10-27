@@ -96,6 +96,10 @@ PRODUCT_PACKAGES += \
     android.hardware.security.keymint-service.nonsecure \
     com.android.hardware.gatekeeper.nonsecure
 
+# Power stats HAL: idle state residency of each CPU (no energy meters)
+PRODUCT_PACKAGES += \
+    android.hardware.power.stats-service.j606l
+
 # USB HAL: Type-C port status and role switching from the typec class (tcpm)
 PRODUCT_PACKAGES += \
     android.hardware.usb-service.example

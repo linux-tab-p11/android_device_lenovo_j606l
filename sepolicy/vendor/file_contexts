@@ -59,3 +59,6 @@
 
 # Pixel's thermal HAL
 /vendor/bin/hw/android\.hardware\.thermal-service\.pixel u:object_r:hal_thermal_default_exec:s0
+
+# Power stats HAL (cpuidle residency)
+/vendor/bin/hw/android\.hardware\.power\.stats-service\.j606l u:object_r:hal_power_stats_default_exec:s0

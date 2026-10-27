@@ -1,0 +1,28 @@
+cc_library_static {
+    name: "libpowerstats_j606l_cpuidle",
+    vendor: true,
+    host_supported: true,
+    srcs: ["CpuIdle.cpp"],
+    export_include_dirs: ["."],
+}
+
+cc_binary {
+    name: "android.hardware.power.stats-service.j606l",
+    vendor: true,
+    relative_install_path: "hw",
+    init_rc: ["android.hardware.power.stats-service.j606l.rc"],
+    vintf_fragments: ["android.hardware.power.stats-service.j606l.xml"],
+    srcs: ["PowerStats.cpp"],
+    static_libs: ["libpowerstats_j606l_cpuidle"],
+    shared_libs: [
+        "libbase",
+        "libbinder_ndk",
+        "android.hardware.power.stats-V2-ndk",
+    ],
+}
+
+cc_test_host {
+    name: "powerstats_j606l_cpuidle_test",
+    srcs: ["CpuIdleTest.cpp"],
+    static_libs: ["libpowerstats_j606l_cpuidle"],
+}
