@@ -448,6 +448,251 @@ algorithms:
                   1.558, 1.446, 1.353, 1.284, 1.230, 1.185, 1.149, 1.126, 1.117, 1.123, 1.144, 1.179, 1.224, 1.278, 1.345, 1.434, 1.547,
                   1.621, 1.507, 1.414, 1.338, 1.282, 1.240, 1.209, 1.189, 1.181, 1.186, 1.205, 1.235, 1.276, 1.329, 1.402, 1.495, 1.602,
                   1.706, 1.586, 1.492, 1.412, 1.350, 1.304, 1.275, 1.258, 1.251, 1.256, 1.271, 1.299, 1.340, 1.399, 1.477, 1.568, 1.668 ]
+  - BpcAbf:
+      # stock tables (bpcabf41_ope of the Android tuning file), by analogue
+      # gain; extracted with docs/ope-re/bpcabf_yaml.py. Values in the units
+      # of the hardware registers (struct camss_params_bpcabf).
+      regions:
+        - gain: [ 1.00, 1.20 ]
+          bpc_fmax: 16
+          bpc_fmin: 16
+          bpc_max_shift: 3
+          bpc_min_shift: 3
+          bpc_offset: 64
+          fmax: 64
+          fmin: 64
+          bpc_filter_offset: 10
+          bcc_offset: 10
+          correction_thresh: 10
+          anchor_lo: 160
+          anchor_gap: 64
+          rb_lo: 102
+          rb_slope: 204
+          rb_shift: 8
+          grgb_lo: 102
+          grgb_slope: 204
+          grgb_shift: 8
+          hot_pixel_correction_disable: 0
+          cold_pixel_correction_disable: 0
+          same_channel_recovery: 0
+          distance_ker_rb: [ 3, 2, 1 ]
+          distance_ker_grgb: [ 3, 2, 1 ]
+          curve_offset: [ 0, 0, 0, 0 ]
+          noise_lut: [ 0, 367, 259, 212, 183, 164, 150, 138, 130, 122, 116, 110, 106,
+                       102, 98, 95, 92, 89, 86, 84, 82, 80, 78, 76, 75, 73,
+                       72, 71, 69, 68, 67, 66, 65, 64, 63, 62, 61, 60, 59,
+                       59, 58, 57, 57, 56, 55, 55, 54, 53, 53, 53, 53, 53,
+                       53, 53, 53, 53, 53, 53, 53, 53, 53, 53, 53, 53, 53 ]
+        - gain: [ 1.30, 2.00 ]
+          bpc_fmax: 16
+          bpc_fmin: 16
+          bpc_max_shift: 3
+          bpc_min_shift: 3
+          bpc_offset: 64
+          fmax: 64
+          fmin: 64
+          bpc_filter_offset: 10
+          bcc_offset: 10
+          correction_thresh: 10
+          anchor_lo: 160
+          anchor_gap: 64
+          rb_lo: 128
+          rb_slope: 200
+          rb_shift: 9
+          grgb_lo: 128
+          grgb_slope: 200
+          grgb_shift: 9
+          hot_pixel_correction_disable: 0
+          cold_pixel_correction_disable: 0
+          same_channel_recovery: 0
+          distance_ker_rb: [ 3, 2, 1 ]
+          distance_ker_grgb: [ 3, 2, 1 ]
+          curve_offset: [ 0, 0, 0, 0 ]
+          noise_lut: [ 0, 263, 186, 152, 131, 118, 107, 99, 93, 88, 83, 79, 76,
+                       73, 70, 68, 66, 64, 62, 60, 59, 57, 56, 55, 54, 53,
+                       52, 51, 50, 49, 48, 47, 46, 46, 45, 44, 44, 43, 43,
+                       42, 42, 41, 41, 40, 40, 39, 39, 38, 38, 38, 38, 38,
+                       38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38 ]
+        - gain: [ 2.10, 4.00 ]
+          bpc_fmax: 16
+          bpc_fmin: 16
+          bpc_max_shift: 3
+          bpc_min_shift: 3
+          bpc_offset: 64
+          fmax: 64
+          fmin: 64
+          bpc_filter_offset: 10
+          bcc_offset: 10
+          correction_thresh: 10
+          anchor_lo: 160
+          anchor_gap: 64
+          rb_lo: 102
+          rb_slope: 204
+          rb_shift: 8
+          grgb_lo: 102
+          grgb_slope: 204
+          grgb_shift: 8
+          hot_pixel_correction_disable: 0
+          cold_pixel_correction_disable: 0
+          same_channel_recovery: 0
+          distance_ker_rb: [ 3, 2, 1 ]
+          distance_ker_grgb: [ 3, 2, 1 ]
+          curve_offset: [ 0, 0, 0, 0 ]
+          noise_lut: [ 0, 223, 158, 129, 112, 100, 91, 84, 79, 74, 71, 67, 64,
+                       62, 60, 58, 56, 54, 53, 51, 50, 49, 48, 47, 46, 45,
+                       44, 43, 42, 41, 41, 40, 39, 39, 38, 38, 37, 37, 36,
+                       36, 35, 35, 34, 34, 34, 33, 33, 33, 32, 32, 32, 32,
+                       32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32 ]
+        - gain: [ 4.20, 8.00 ]
+          bpc_fmax: 16
+          bpc_fmin: 16
+          bpc_max_shift: 3
+          bpc_min_shift: 3
+          bpc_offset: 64
+          fmax: 64
+          fmin: 64
+          bpc_filter_offset: 10
+          bcc_offset: 10
+          correction_thresh: 10
+          anchor_lo: 160
+          anchor_gap: 64
+          rb_lo: 153
+          rb_slope: 0
+          rb_shift: 10
+          grgb_lo: 153
+          grgb_slope: 0
+          grgb_shift: 10
+          hot_pixel_correction_disable: 0
+          cold_pixel_correction_disable: 0
+          same_channel_recovery: 0
+          distance_ker_rb: [ 3, 2, 1 ]
+          distance_ker_grgb: [ 3, 2, 1 ]
+          curve_offset: [ 0, 0, 0, 0 ]
+          noise_lut: [ 0, 190, 134, 109, 95, 85, 77, 72, 67, 63, 60, 57, 55,
+                       53, 51, 49, 47, 46, 45, 43, 42, 41, 40, 39, 39, 38,
+                       37, 36, 36, 35, 35, 34, 33, 33, 32, 32, 32, 31, 31,
+                       30, 30, 30, 29, 29, 29, 28, 28, 28, 27, 27, 27, 27,
+                       27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27 ]
+        - gain: [ 8.20, 15.00 ]
+          bpc_fmax: 16
+          bpc_fmin: 16
+          bpc_max_shift: 3
+          bpc_min_shift: 3
+          bpc_offset: 64
+          fmax: 64
+          fmin: 64
+          bpc_filter_offset: 10
+          bcc_offset: 10
+          correction_thresh: 10
+          anchor_lo: 160
+          anchor_gap: 64
+          rb_lo: 153
+          rb_slope: 0
+          rb_shift: 10
+          grgb_lo: 153
+          grgb_slope: 0
+          grgb_shift: 10
+          hot_pixel_correction_disable: 0
+          cold_pixel_correction_disable: 0
+          same_channel_recovery: 0
+          distance_ker_rb: [ 3, 2, 1 ]
+          distance_ker_grgb: [ 3, 2, 1 ]
+          curve_offset: [ 0, 0, 0, 0 ]
+          noise_lut: [ 0, 139, 98, 80, 69, 62, 57, 53, 49, 46, 44, 42, 40,
+                       39, 37, 36, 35, 34, 33, 32, 31, 30, 30, 29, 28, 28,
+                       27, 27, 26, 26, 25, 25, 25, 24, 24, 23, 23, 23, 23,
+                       22, 22, 22, 21, 21, 21, 21, 20, 20, 20, 20, 20, 20,
+                       20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20 ]
+        - gain: [ 15.20, 28.20 ]
+          bpc_fmax: 16
+          bpc_fmin: 16
+          bpc_max_shift: 3
+          bpc_min_shift: 3
+          bpc_offset: 64
+          fmax: 64
+          fmin: 64
+          bpc_filter_offset: 10
+          bcc_offset: 10
+          correction_thresh: 10
+          anchor_lo: 160
+          anchor_gap: 64
+          rb_lo: 102
+          rb_slope: 204
+          rb_shift: 8
+          grgb_lo: 102
+          grgb_slope: 204
+          grgb_shift: 8
+          hot_pixel_correction_disable: 0
+          cold_pixel_correction_disable: 0
+          same_channel_recovery: 0
+          distance_ker_rb: [ 3, 2, 1 ]
+          distance_ker_grgb: [ 3, 2, 1 ]
+          curve_offset: [ 0, 0, 0, 0 ]
+          noise_lut: [ 0, 114, 81, 66, 57, 51, 47, 43, 40, 38, 36, 34, 33,
+                       32, 30, 29, 29, 28, 27, 26, 26, 25, 24, 24, 23, 23,
+                       22, 22, 22, 21, 21, 20, 20, 20, 20, 19, 19, 19, 19,
+                       18, 18, 18, 18, 17, 17, 17, 17, 17, 16, 16, 16, 16,
+                       16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16 ]
+        - gain: [ 28.80, 64.00 ]
+          bpc_fmax: 16
+          bpc_fmin: 16
+          bpc_max_shift: 3
+          bpc_min_shift: 3
+          bpc_offset: 64
+          fmax: 64
+          fmin: 64
+          bpc_filter_offset: 10
+          bcc_offset: 10
+          correction_thresh: 10
+          anchor_lo: 160
+          anchor_gap: 64
+          rb_lo: 102
+          rb_slope: 204
+          rb_shift: 8
+          grgb_lo: 102
+          grgb_slope: 204
+          grgb_shift: 8
+          hot_pixel_correction_disable: 0
+          cold_pixel_correction_disable: 0
+          same_channel_recovery: 0
+          distance_ker_rb: [ 3, 2, 1 ]
+          distance_ker_grgb: [ 3, 2, 1 ]
+          curve_offset: [ 0, 0, 0, 0 ]
+          noise_lut: [ 0, 93, 66, 54, 47, 42, 38, 35, 33, 31, 30, 28, 27,
+                       26, 25, 24, 23, 23, 22, 21, 21, 20, 20, 19, 19, 19,
+                       18, 18, 18, 17, 17, 17, 17, 16, 16, 16, 16, 15, 15,
+                       15, 15, 15, 14, 14, 14, 14, 14, 14, 13, 13, 13, 13,
+                       13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13 ]
+        - gain: [ 64.20, 96.00 ]
+          bpc_fmax: 16
+          bpc_fmin: 16
+          bpc_max_shift: 3
+          bpc_min_shift: 3
+          bpc_offset: 64
+          fmax: 64
+          fmin: 64
+          bpc_filter_offset: 10
+          bcc_offset: 10
+          correction_thresh: 10
+          anchor_lo: 160
+          anchor_gap: 64
+          rb_lo: 102
+          rb_slope: 204
+          rb_shift: 8
+          grgb_lo: 102
+          grgb_slope: 204
+          grgb_shift: 8
+          hot_pixel_correction_disable: 0
+          cold_pixel_correction_disable: 0
+          same_channel_recovery: 0
+          distance_ker_rb: [ 3, 2, 1 ]
+          distance_ker_grgb: [ 3, 2, 1 ]
+          curve_offset: [ 0, 0, 0, 0 ]
+          noise_lut: [ 0, 96, 68, 56, 48, 43, 39, 36, 34, 32, 30, 29, 28,
+                       27, 26, 25, 24, 23, 23, 22, 22, 21, 21, 20, 20, 19,
+                       19, 19, 18, 18, 18, 17, 17, 17, 17, 16, 16, 16, 16,
+                       15, 15, 15, 15, 15, 15, 14, 14, 14, 14, 14, 14, 14,
+                       14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14 ]
   - Awb:
   - Ccm:
       ccms:
