@@ -256,9 +256,11 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/configs/display/display_port_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/displayconfig/display_port_0.xml
 
-# Wi-Fi (ath10k, nl80211)
+# Wi-Fi (ath10k, nl80211). hostapd is also the hostapd AIDL HAL (hotspot);
+# the Wi-Fi HAL alternates STA and AP mode on wlan0
 PRODUCT_PACKAGES += \
     android.hardware.wifi-service \
+    hostapd \
     wpa_supplicant \
     wpa_supplicant.conf
 
