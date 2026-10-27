@@ -875,7 +875,7 @@ algorithms:
           activity_clamp_threshold: 255
           clamp_upper: 128
           clamp_lower: -128
-          nz_flags: [ 0, 0, 0, 0, 0, 0, 0, 0 ]
+          nz_flags: [ 1, 1, 1, 1, 1, 1, 1, 1 ]
           sharpen_coeff: [ 0, 0, 0, -1, -2, -25, -86, -173, -180, 1968 ]
           lpf_coeff: [ 4, 8, 12, 16, 16, 24, 32, 36, 48, 64 ]
           contrast_coeff: [ 153, 153, 153, 153, 153 ]
@@ -900,7 +900,7 @@ algorithms:
           activity_clamp_threshold: 255
           clamp_upper: 128
           clamp_lower: -128
-          nz_flags: [ 0, 0, 0, 0, 0, 0, 0, 0 ]
+          nz_flags: [ 1, 1, 1, 1, 1, 1, 1, 1 ]
           sharpen_coeff: [ 0, 0, 0, -1, -2, -25, -86, -173, -180, 1968 ]
           lpf_coeff: [ 4, 8, 12, 16, 16, 24, 32, 36, 48, 64 ]
           contrast_coeff: [ 153, 153, 153, 153, 153 ]
@@ -925,7 +925,7 @@ algorithms:
           activity_clamp_threshold: 255
           clamp_upper: 128
           clamp_lower: -128
-          nz_flags: [ 0, 0, 0, 0, 0, 0, 0, 0 ]
+          nz_flags: [ 1, 1, 1, 1, 1, 1, 1, 1 ]
           sharpen_coeff: [ 0, 0, 0, -1, -2, -25, -86, -173, -180, 1968 ]
           lpf_coeff: [ 4, 8, 12, 16, 16, 24, 32, 36, 48, 64 ]
           contrast_coeff: [ 153, 153, 153, 153, 153 ]
@@ -950,7 +950,7 @@ algorithms:
           activity_clamp_threshold: 255
           clamp_upper: 128
           clamp_lower: -128
-          nz_flags: [ 0, 0, 0, 0, 0, 0, 0, 0 ]
+          nz_flags: [ 1, 1, 1, 1, 1, 1, 1, 1 ]
           sharpen_coeff: [ 0, 0, 0, -1, -2, -25, -86, -173, -180, 1968 ]
           lpf_coeff: [ 4, 8, 12, 16, 16, 24, 32, 36, 48, 64 ]
           contrast_coeff: [ 153, 153, 153, 153, 153 ]
@@ -975,7 +975,7 @@ algorithms:
           activity_clamp_threshold: 255
           clamp_upper: 128
           clamp_lower: -128
-          nz_flags: [ 0, 0, 0, 0, 0, 0, 0, 0 ]
+          nz_flags: [ 1, 1, 1, 1, 1, 1, 1, 1 ]
           sharpen_coeff: [ 0, 0, 0, -1, -2, -25, -86, -173, -180, 1968 ]
           lpf_coeff: [ 4, 8, 12, 16, 16, 24, 32, 36, 48, 64 ]
           contrast_coeff: [ 153, 153, 153, 153, 153 ]
@@ -1000,7 +1000,7 @@ algorithms:
           activity_clamp_threshold: 255
           clamp_upper: 128
           clamp_lower: -128
-          nz_flags: [ 0, 0, 0, 0, 0, 0, 0, 0 ]
+          nz_flags: [ 1, 1, 1, 1, 1, 1, 1, 1 ]
           sharpen_coeff: [ 0, 0, -3, -5, -10, -57, -106, -132, 65, 1232 ]
           lpf_coeff: [ 4, 8, 12, 16, 16, 24, 32, 36, 48, 64 ]
           contrast_coeff: [ 153, 153, 153, 153, 153 ]
@@ -1025,7 +1025,7 @@ algorithms:
           activity_clamp_threshold: 255
           clamp_upper: 128
           clamp_lower: -128
-          nz_flags: [ 0, 0, 0, 0, 0, 0, 0, 0 ]
+          nz_flags: [ 1, 1, 1, 1, 1, 1, 1, 1 ]
           sharpen_coeff: [ 0, 0, -3, -5, -10, -57, -106, -132, 65, 1232 ]
           lpf_coeff: [ 4, 8, 12, 16, 16, 24, 32, 36, 48, 64 ]
           contrast_coeff: [ 153, 153, 153, 153, 153 ]
@@ -1050,7 +1050,7 @@ algorithms:
           activity_clamp_threshold: 255
           clamp_upper: 128
           clamp_lower: -128
-          nz_flags: [ 0, 0, 0, 0, 0, 0, 0, 0 ]
+          nz_flags: [ 1, 1, 1, 1, 1, 1, 1, 1 ]
           sharpen_coeff: [ 0, 0, -3, -5, -10, -57, -106, -132, 65, 1232 ]
           lpf_coeff: [ 4, 8, 12, 16, 16, 24, 32, 36, 48, 64 ]
           contrast_coeff: [ 153, 153, 153, 153, 153 ]
