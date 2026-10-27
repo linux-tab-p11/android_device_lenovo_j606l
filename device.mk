@@ -100,6 +100,19 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.power.stats-service.j606l
 
+# Cameras (rear OV13B10, front OV8856 on camss): libcamera with the simple
+# pipeline and the software ISP, its camera3 HAL and our AIDL provider for it
+PRODUCT_PACKAGES += \
+    android.hardware.camera.provider-service.j606l
+
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/configs/camera/camera_hal.yaml:$(TARGET_COPY_OUT_VENDOR)/etc/libcamera/camera_hal.yaml \
+    $(DEVICE_PATH)/configs/camera/ipa/simple/ov13b10.yaml:$(TARGET_COPY_OUT_VENDOR)/etc/libcamera/ipa/simple/ov13b10.yaml \
+    $(DEVICE_PATH)/configs/camera/ipa/simple/ov8856.yaml:$(TARGET_COPY_OUT_VENDOR)/etc/libcamera/ipa/simple/ov8856.yaml \
+    $(DEVICE_PATH)/configs/camera/ipa/simple/uncalibrated.yaml:$(TARGET_COPY_OUT_VENDOR)/etc/libcamera/ipa/simple/uncalibrated.yaml \
+    frameworks/native/data/etc/android.hardware.camera.autofocus.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.autofocus.xml \
+    frameworks/native/data/etc/android.hardware.camera.front.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.front.xml
+
 # Dumpstate HAL: the board's part of bug reports (sysfs state of the hardware)
 PRODUCT_PACKAGES += \
     android.hardware.dumpstate-service.j606l

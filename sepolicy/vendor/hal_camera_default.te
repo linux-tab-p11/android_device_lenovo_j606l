@@ -1,0 +1,6 @@
+# libcamera finds the media graphs and their entities in sysfs
+r_dir_file(hal_camera_default, sysfs)
+# Buffers of the software ISP (system dma heap)
+allow hal_camera_default dmabuf_system_heap_device:chr_file r_file_perms;
+# Internal buffers (RGB of the software ISP) allocated with gralloc
+hal_client_domain(hal_camera_default, hal_graphics_allocator)

@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: CC0-1.0
+%YAML 1.1
+---
+# Lenovo Tab P11 (TB-J606L). Black level measured on dark frames (lens
+# covered) at analogue gains from 1x to the maximum: 64 on 10 bits, the
+# same on the four Bayer sites and over the whole frame.
+# Colour correction matrices from the cc13 module of the Android tuning file
+# (/vendor/lib64/camera/com.qti.tuned.kc_ov8856.bin, set 1), extracted with
+# kernel/tools-tablet/camccm.py.
+version: 1
+algorithms:
+  - BlackLevel:
+      blackLevel: 4096
+  - Awb:
+  - Ccm:
+      ccms:
+        - ct: 2250
+          ccm: [ 1.4505, -0.1518, -0.2987,
+                 -0.7194, 1.6917, 0.0277,
+                 -0.7839, -0.8899, 2.6738 ]
+        - ct: 2950
+          ccm: [ 1.4034, -0.4584, 0.0550,
+                 -0.5608, 1.4450, 0.1158,
+                 -0.4588, -1.2597, 2.7185 ]
+        - ct: 3900
+          ccm: [ 1.6382, -0.8689, 0.2306,
+                 -0.3684, 1.5019, -0.1335,
+                 -0.1132, -1.0751, 2.1883 ]
+        - ct: 5150
+          ccm: [ 1.8847, -0.9746, 0.0898,
+                 -0.2691, 1.4845, -0.2154,
+                 0.0093, -1.0647, 2.0554 ]
+        - ct: 6350
+          ccm: [ 1.9659, -0.9830, 0.0171,
+                 -0.2386, 1.5442, -0.3056,
+                 0.0201, -0.8510, 1.8309 ]
+        - ct: 7500
+          ccm: [ 2.2149, -1.3256, 0.1108,
+                 -0.1583, 1.4298, -0.2716,
+                 0.0719, -0.8887, 1.8168 ]
+  - Adjust:
+  - Agc:
+...

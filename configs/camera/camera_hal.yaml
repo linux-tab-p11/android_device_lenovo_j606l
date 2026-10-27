@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: CC0-1.0
+#
+# libcamera's Android HAL: position and orientation of the cameras, by their
+# libcamera id (the device tree path of the sensor). Rotations as in the
+# device tree (rotation property of the sensor nodes).
+cameras:
+  "/base/soc@0/cci@5c1b000/i2c-bus@0/camera@10":
+    location: back
+    rotation: 180
+
+  "/base/soc@0/cci@5c1b000/i2c-bus@1/camera@36":
+    location: front
+    rotation: 0

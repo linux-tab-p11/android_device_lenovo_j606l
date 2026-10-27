@@ -1,0 +1,44 @@
+cc_binary {
+    name: "android.hardware.camera.provider-service.j606l",
+    vendor: true,
+    relative_install_path: "hw",
+    init_rc: ["android.hardware.camera.provider-service.j606l.rc"],
+    vintf_fragments: ["android.hardware.camera.provider-service.j606l.xml"],
+    defaults: ["android.hardware.graphics.common-ndk_shared"],
+    srcs: [
+        "Camera3Provider.cpp",
+        "service.cpp",
+    ],
+    static_libs: [
+        "android.hardware.camera.common-helper",
+        "libaidlcommonsupport",
+    ],
+    shared_libs: [
+        "android.hardware.camera.common-V1-ndk",
+        "android.hardware.camera.device-V1-ndk",
+        "android.hardware.camera.provider-V1-ndk",
+        "android.hardware.common-V2-ndk",
+        "android.hardware.common.fmq-V1-ndk",
+        // HandleImporter (camera common helper) still uses the HIDL mappers
+        "android.hardware.graphics.mapper@2.0",
+        "android.hardware.graphics.mapper@3.0",
+        "android.hardware.graphics.mapper@4.0",
+        "libhidlbase",
+        "libbase",
+        "libbinder_ndk",
+        "libcamera_metadata",
+        "libcutils",
+        "libdl",
+        "libexif",
+        "libgralloctypes",
+        "libhardware",
+        "liblog",
+        "libui",
+        "libutils",
+    ],
+    // The camera3 module, loaded at run time
+    required: [
+        "camera.libcamera_j606l",
+        "ipa_soft_simple_j606l",
+    ],
+}

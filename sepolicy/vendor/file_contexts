@@ -67,3 +67,8 @@
 
 # Dumpstate HAL (board part of bug reports)
 /vendor/bin/hw/android\.hardware\.dumpstate-service\.j606l u:object_r:hal_dumpstate_default_exec:s0
+
+# Camera provider (libcamera): media graph and subdevices like the video nodes
+/vendor/bin/hw/android\.hardware\.camera\.provider-service\.j606l u:object_r:hal_camera_default_exec:s0
+/dev/media[0-9]*                                 u:object_r:video_device:s0
+/dev/v4l-subdev[0-9]*                            u:object_r:video_device:s0

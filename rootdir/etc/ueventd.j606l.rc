@@ -3,3 +3,6 @@
 /dev/dri/renderD*         0666   system     graphics
 /dev/sw_sync              0660   root       graphics
 /dev/video*               0660   system     camera
+# Cameras (camss media graph, sensor and CSI subdevices), for the camera HAL
+/dev/media*               0660   system     camera
+/dev/v4l-subdev*          0660   system     camera

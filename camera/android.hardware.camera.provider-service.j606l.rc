@@ -1,0 +1,10 @@
+service vendor.camera-provider-j606l /vendor/bin/hw/android.hardware.camera.provider-service.j606l
+    class hal
+    user cameraserver
+    group audio camera input drmrpc system
+    ioprio rt 4
+    capabilities SYS_NICE
+    task_profiles CameraServiceCapacity MaxPerformance
+    # libcamera logs to stderr otherwise
+    setenv LIBCAMERA_LOG_FILE syslog
+    setenv LIBCAMERA_LOG_LEVELS *:INFO
