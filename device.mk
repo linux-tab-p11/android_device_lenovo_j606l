@@ -100,6 +100,14 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.power.stats-service.j606l
 
+# GNSS: the modem's location engine through QMI LOC
+PRODUCT_PACKAGES += \
+    android.hardware.gnss-service.j606l \
+    loc-probe
+
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.location.gps.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.location.gps.xml
+
 # Cameras (rear OV13B10, front OV8856 on camss): libcamera with the simple
 # pipeline and the software ISP, its camera3 HAL and our AIDL provider for it
 PRODUCT_PACKAGES += \

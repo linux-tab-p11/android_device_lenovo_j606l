@@ -1,0 +1,62 @@
+// GNSS: the location engine of the modem (QMI LOC service over QRTR)
+
+cc_library_static {
+    name: "libqmi_loc_j606l",
+    vendor: true,
+    host_supported: true,
+    srcs: [
+        "qmi/tlvs.cpp",
+        "loc/loc_report.cpp",
+        "loc/nmea.cpp",
+    ],
+    export_include_dirs: ["qmi", "loc"],
+    cflags: ["-Wall", "-Werror"],
+}
+
+cc_library_static {
+    name: "libqmi_client_j606l",
+    vendor: true,
+    srcs: ["qmi/qmi_client.cpp"],
+    static_libs: ["libqmi_loc_j606l"],
+    export_static_lib_headers: ["libqmi_loc_j606l"],
+    export_include_dirs: ["qmi"],
+    shared_libs: ["liblog"],
+    cflags: ["-Wall", "-Werror"],
+}
+
+cc_binary {
+    name: "loc-probe",
+    vendor: true,
+    srcs: ["tools/loc_probe.cpp"],
+    static_libs: ["libqmi_client_j606l", "libqmi_loc_j606l"],
+    shared_libs: ["liblog"],
+    cflags: ["-Wall", "-Werror"],
+}
+
+cc_binary {
+    name: "android.hardware.gnss-service.j606l",
+    vendor: true,
+    relative_install_path: "hw",
+    init_rc: ["hal/android.hardware.gnss-service.j606l.rc"],
+    vintf_fragments: ["hal/android.hardware.gnss-service.j606l.xml"],
+    srcs: [
+        "hal/Gnss.cpp",
+        "hal/service.cpp",
+    ],
+    static_libs: ["libqmi_client_j606l", "libqmi_loc_j606l"],
+    shared_libs: [
+        "android.hardware.gnss-V7-ndk",
+        "libbase",
+        "libbinder_ndk",
+        "liblog",
+        "libutils",
+    ],
+    cflags: ["-Wall", "-Werror"],
+}
+
+cc_test_host {
+    name: "gnss_j606l_test",
+    srcs: ["tests/nmea_test.cpp"],
+    static_libs: ["libqmi_loc_j606l"],
+    cflags: ["-Wall", "-Werror"],
+}

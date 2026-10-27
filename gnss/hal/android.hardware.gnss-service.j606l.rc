@@ -1,0 +1,5 @@
+# GNSS HAL on the modem's location engine (QMI LOC over QRTR)
+service vendor.gnss-j606l /vendor/bin/hw/android.hardware.gnss-service.j606l
+    class hal
+    user gps
+    group gps system
