@@ -103,7 +103,8 @@ PRODUCT_PACKAGES += \
 # GNSS: the modem's location engine through QMI LOC
 PRODUCT_PACKAGES += \
     android.hardware.gnss-service.j606l \
-    loc-probe
+    loc-probe \
+    qmi-probe
 
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.location.gps.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.location.gps.xml

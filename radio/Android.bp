@@ -1,0 +1,10 @@
+// Radio: tools to explore the QMI services of the modem
+
+cc_binary {
+    name: "qmi-probe",
+    vendor: true,
+    srcs: ["tools/qmi_probe.cpp"],
+    static_libs: ["libqmi_client_j606l", "libqmi_loc_j606l"],
+    shared_libs: ["liblog"],
+    cflags: ["-Wall", "-Werror"],
+}
