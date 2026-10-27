@@ -540,8 +540,9 @@ ndk::ScopedAStatus Camera3Device::openInjectionSession(const std::shared_ptr<ICa
     return fromStatus(Status::OPERATION_NOT_SUPPORTED);
 }
 
-ndk::ScopedAStatus Camera3Device::setTorchMode(bool) {
-    return fromStatus(Status::OPERATION_NOT_SUPPORTED);
+ndk::ScopedAStatus Camera3Device::setTorchMode(bool on) {
+    std::string id = std::to_string(mId);
+    return fromErrno(mModule->setTorchMode(id.c_str(), on));
 }
 
 ndk::ScopedAStatus Camera3Device::turnOnTorchWithStrengthLevel(int32_t) {

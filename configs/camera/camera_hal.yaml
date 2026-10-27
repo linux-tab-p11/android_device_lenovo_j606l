@@ -5,11 +5,13 @@
 # mounting rotation of the sensor, as in the rotation property of the device
 # tree (which takes precedence): relative to the natural orientation of the
 # device, landscape for Android (the portrait panel is mounted sideways). The
-# stock values are relative to portrait: 90 rear, 270 front.
+# stock values are relative to portrait: 90 rear, 270 front. The flash is the
+# name of the flash LED of the camera (kernel LED class).
 cameras:
   "/base/soc@0/cci@5c1b000/i2c-bus@0/camera@10":
     location: back
     rotation: 180
+    flash: "white:flash"
 
   "/base/soc@0/cci@5c1b000/i2c-bus@1/camera@36":
     location: front

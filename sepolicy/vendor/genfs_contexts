@@ -80,3 +80,6 @@ genfscon sysfs /class/thermal                                           u:object
 
 # Type-C port of the tcpm controller (USB HAL)
 genfscon sysfs /devices/platform/soc@0/4ac0000.geniqup/4a80000.i2c/i2c-0/0-0022/typec u:object_r:sysfs_typec:s0
+
+# Flash LED of the rear camera (camera HAL)
+genfscon sysfs /devices/platform/soc@0/1c40000.spmi/spmi-0/0-03/1c40000.spmi:pmic@3:led-controller@d300/leds/white:flash u:object_r:sysfs_camera_flash:s0
