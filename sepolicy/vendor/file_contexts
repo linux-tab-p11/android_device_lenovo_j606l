@@ -56,3 +56,6 @@
 /data/vendor/rtc(/.*)?                           u:object_r:j606l_rtc_data_file:s0
 /data/vendor/j606l-audio(/.*)?                   u:object_r:j606l_audio_data_file:s0
 /data/vendor/hexagonrpc(/.*)?                    u:object_r:hexagonrpcd_data_file:s0
+
+# Pixel's thermal HAL
+/vendor/bin/hw/android\.hardware\.thermal-service\.pixel u:object_r:hal_thermal_default_exec:s0

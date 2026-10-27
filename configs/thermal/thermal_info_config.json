@@ -1,0 +1,85 @@
+{
+    "Sensors": [
+        {
+            "Name": "cpu0123-thermal",
+            "Type": "CPU",
+            "Multiplier": 0.001
+        },
+        {
+            "Name": "cpu45-thermal",
+            "Type": "CPU",
+            "Multiplier": 0.001
+        },
+        {
+            "Name": "cpu67-thermal",
+            "Type": "CPU",
+            "Multiplier": 0.001
+        },
+        {
+            "Name": "gpu-thermal",
+            "Type": "GPU",
+            "Multiplier": 0.001
+        },
+        {
+            "Name": "display-thermal",
+            "Type": "DISPLAY",
+            "Multiplier": 0.001
+        },
+        {
+            "Name": "modem0-thermal",
+            "Type": "MODEM",
+            "Multiplier": 0.001
+        },
+        {
+            "Name": "wlan-thermal",
+            "Type": "WIFI",
+            "Multiplier": 0.001
+        },
+        {
+            "Name": "camera-thermal",
+            "Type": "CAMERA",
+            "Multiplier": 0.001
+        },
+        {
+            "Name": "conn-therm-thermal",
+            "Type": "USB_PORT",
+            "Multiplier": 0.001
+        },
+        {
+            "Name": "pm6125-thermal",
+            "Type": "SOC",
+            "Multiplier": 0.001
+        },
+        {
+            "Name": "mm8013",
+            "Type": "BATTERY",
+            "Multiplier": 0.001
+        },
+        {
+            "Name": "skin-therm-thermal",
+            "Type": "SKIN",
+            "Multiplier": 0.001,
+            "HotThreshold": [
+                "NAN",
+                40.0,
+                42.0,
+                44.0,
+                46.0,
+                50.0,
+                "NAN"
+            ],
+            "HotHysteresis": [
+                0.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                0.0
+            ],
+            "SendCallback": true,
+            "PollingDelay": 60000,
+            "PassiveDelay": 5000
+        }
+    ]
+}

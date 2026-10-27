@@ -1,0 +1,6 @@
+# Pixel's thermal HAL: thermal zones and cooling devices (the battery's zone
+# comes from the fuel gauge), power hints
+r_dir_file(hal_thermal_default, sysfs_thermal)
+hal_client_domain(hal_thermal_default, hal_power)
+# Thermal zone trip notifications (uevents)
+allow hal_thermal_default self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;

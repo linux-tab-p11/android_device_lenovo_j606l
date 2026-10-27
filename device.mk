@@ -96,6 +96,18 @@ PRODUCT_PACKAGES += \
     android.hardware.security.keymint-service.nonsecure \
     com.android.hardware.gatekeeper.nonsecure
 
+# Thermal HAL (Pixel's, configured with JSON): temperatures and the thermal
+# status for the framework; the kernel does the throttling itself
+PRODUCT_SOONG_NAMESPACES += \
+    hardware/google/pixel/pixelstats \
+    hardware/google/pixel/thermal
+
+PRODUCT_PACKAGES += \
+    android.hardware.thermal-service.pixel
+
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/configs/thermal/thermal_info_config.json:$(TARGET_COPY_OUT_VENDOR)/etc/thermal_info_config.json
+
 # Health (battery from /sys/class/power_supply), and LineageOS' charging
 # control (charge limit) on the charger's charge_behaviour
 PRODUCT_PACKAGES += \
