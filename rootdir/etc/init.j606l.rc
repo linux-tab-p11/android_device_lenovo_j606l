@@ -75,6 +75,10 @@ on boot
     # Pixel's thermal HAL starts once the thermal zones are linked; it finds
     # them in /sys/class/thermal itself, so there is nothing to link
     setprop vendor.thermal.link_ready 1
+    # Type-C roles, for the USB HAL (runs as system)
+    chown system system /sys/class/typec/port0/data_role
+    chown system system /sys/class/typec/port0/power_role
+    chown system system /sys/class/typec/port0/port_type
     # Charging control (LineageOS health HAL, runs as system)
     chown system system /sys/class/power_supply/pmi632-charger/charge_behaviour
     # The top-app uclamp floor is set by the power HAL (configs/powerhint.json):

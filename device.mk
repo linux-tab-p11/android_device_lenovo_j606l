@@ -96,6 +96,10 @@ PRODUCT_PACKAGES += \
     android.hardware.security.keymint-service.nonsecure \
     com.android.hardware.gatekeeper.nonsecure
 
+# USB HAL: Type-C port status and role switching from the typec class (tcpm)
+PRODUCT_PACKAGES += \
+    android.hardware.usb-service.example
+
 # Thermal HAL (Pixel's, configured with JSON): temperatures and the thermal
 # status for the framework; the kernel does the throttling itself
 PRODUCT_SOONG_NAMESPACES += \

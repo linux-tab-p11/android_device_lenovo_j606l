@@ -1,0 +1,2 @@
+# The USB HAL reads the power supply of the Type-C port (tcpm)
+r_dir_file(hal_usb_default, sysfs_batteryinfo)
