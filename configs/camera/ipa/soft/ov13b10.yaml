@@ -1123,6 +1123,11 @@ algorithms:
                  -0.1209, 1.3087, -0.1878,
                  -0.0354, -0.6207, 1.6561 ]
   - Adjust:
+  - Csmce:
+      # stock chroma suppression and memory colours (csmce11_ope of the
+      # Android tuning file, a single region), registers computed and packed
+      # by the CamX code itself; generated with docs/ope-re/csmce_yaml.py
+      cfg: [ 4277816107, 286539840, 4064283909, 4292615690, 2234155008, 1670957, 4291307540, 1948942336, 1111286, 4294940240, 2234155008, 1645038 ]
   - Flicker:
       # bands of the lights from the row sums of the OPE, 100 or 120 Hz;
       # no default period, the exposure follows the detected one
