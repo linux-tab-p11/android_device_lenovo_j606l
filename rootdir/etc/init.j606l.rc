@@ -72,6 +72,9 @@ on boot
     chown system system /sys/class/backlight/sgm37604a/brightness
     chown system system /sys/class/backlight/sgm37604a/max_brightness
     chown system system /sys/class/backlight/sgm37604a/bl_power
+    # Flash LED of the rear camera, for the camera HAL (cameraserver)
+    chown cameraserver camera /sys/class/leds/white:flash/brightness
+    chmod 0664 /sys/class/leds/white:flash/brightness
     # Pixel's thermal HAL starts once the thermal zones are linked; it finds
     # them in /sys/class/thermal itself, so there is nothing to link
     setprop vendor.thermal.link_ready 1
