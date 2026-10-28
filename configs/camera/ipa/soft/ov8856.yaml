@@ -1068,5 +1068,9 @@ algorithms:
                  -0.1583, 1.4298, -0.2716,
                  0.0719, -0.8887, 1.8168 ]
   - Adjust:
+  - Flicker:
+      # bands of the lights from the row sums of the OPE, 100 or 120 Hz;
+      # no default period, the exposure follows the detected one
+      period: 0
   - Agc:
 ...
