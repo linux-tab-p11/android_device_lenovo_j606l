@@ -97,12 +97,21 @@ bool quaternion(const SscSensor&, const ssc::Event& e, Event& out) {
     return true;
 }
 
-bool scalarFirst(const SscSensor&, const ssc::Event& e, Event& out) {
+/*
+ * The LTR578 sits behind the dark ink of the bezel, and the factory
+ * calibration on persist (ltr578_0_platform.ambient.fac_cal, scale 6.7, which
+ * the hub applies) leaves it reading about 7 times less than the light at
+ * the screen: 5-12 lux in a dim room (30-100 lux), which kept the automatic
+ * brightness at its bottom. Correct it here, for every user of the sensor.
+ */
+constexpr float kLightGain = 7.0f;
+
+bool light(const SscSensor&, const ssc::Event& e, Event& out) {
     if (e.msg_id != ssc::MSG_SENSOR_EVENT) return false;
     std::vector<float> v;
     int32_t acc;
     if (!readFloats(e, v, acc) || v.empty()) return false;
-    out.payload.set<Event::EventPayload::scalar>(v[0]);
+    out.payload.set<Event::EventPayload::scalar>(std::max(v[0], 0.0f) * kLightGain);
     return true;
 }
 
@@ -168,7 +177,7 @@ const std::vector<SscSensorDesc>& sscSensorDescs() {
             {T::ACCELEROMETER, "accel", ssc::STREAM_CONTINUOUS, false, kGravity, 0, 0, 0, vec3},
             /* ranges in degrees per second */
             {T::GYROSCOPE, "gyro", ssc::STREAM_CONTINUOUS, false, kDegToRad, 0, 0, 0, vec3},
-            {T::LIGHT, "ambient_light", ssc::STREAM_ON_CHANGE, false, 1, 0, 0, 0, scalarFirst},
+            {T::LIGHT, "ambient_light", ssc::STREAM_ON_CHANGE, false, kLightGain, 0, 0, 0, light},
             /* TMF8801 time of flight, used as a binary near/far sensor */
             {T::PROXIMITY, "proximity", ssc::STREAM_ON_CHANGE, true, 1, 5.0f, 5.0f, 0, proximity},
             {T::GRAVITY, "gravity", -1, false, 1, 4 * kGravity, 0.01f, 0, vec3},
