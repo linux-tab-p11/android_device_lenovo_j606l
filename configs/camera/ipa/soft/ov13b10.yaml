@@ -448,6 +448,11 @@ algorithms:
                   1.558, 1.446, 1.353, 1.284, 1.230, 1.185, 1.149, 1.126, 1.117, 1.123, 1.144, 1.179, 1.224, 1.278, 1.345, 1.434, 1.547,
                   1.621, 1.507, 1.414, 1.338, 1.282, 1.240, 1.209, 1.189, 1.181, 1.186, 1.205, 1.235, 1.276, 1.329, 1.402, 1.495, 1.602,
                   1.706, 1.586, 1.492, 1.412, 1.350, 1.304, 1.275, 1.258, 1.251, 1.256, 1.271, 1.299, 1.340, 1.399, 1.477, 1.568, 1.668 ]
+  - Tintless:
+      # Residual colour shading of the stock tables: red 7 to 13% short at
+      # the corners, blue right within 2% (flat field, 29/10/2026). The
+      # estimate of the blue is biased by the scenes more than that: off.
+      strength-b: 0.0
   - BpcAbf:
       # stock tables (bpcabf41_ope of the Android tuning file), by analogue
       # gain; extracted with docs/ope-re/bpcabf_yaml.py. Values in the units
