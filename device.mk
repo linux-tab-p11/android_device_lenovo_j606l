@@ -272,6 +272,16 @@ PRODUCT_COPY_FILES += \
 PRODUCT_VENDOR_PROPERTIES += \
     wifi.interface=wlan0
 
+# Boot control: Qualcomm's HAL (A/B attributes in the GPT).
+# No update_verifier without A/B updates: j606l-boot-successful marks the slot
+# successful once Android has booted
+PRODUCT_SOONG_NAMESPACES += \
+    hardware/qcom-caf/bootctrl
+
+PRODUCT_PACKAGES += \
+    android.hardware.boot-service.qti \
+    j606l-boot-successful
+
 # Bluetooth (hci_qca, HCI user channel)
 PRODUCT_PACKAGES += \
     android.hardware.bluetooth-service.default \

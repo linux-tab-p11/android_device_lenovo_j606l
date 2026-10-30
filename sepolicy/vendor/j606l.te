@@ -28,3 +28,8 @@ init_daemon_domain(j606l_debug)
 type hexagonrpcd, domain;
 type hexagonrpcd_exec, exec_type, vendor_file_type, file_type;
 init_daemon_domain(hexagonrpcd)
+
+# Marks the boot successful through the boot control HAL (j606l-boot-successful)
+type j606l_boot_successful, domain;
+type j606l_boot_successful_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(j606l_boot_successful)

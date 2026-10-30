@@ -58,9 +58,12 @@ fastboot reboot
 
 The bootloader resets the A/B state of slot B (retry count 7, boot not marked
 successful) whenever `boot_b` is flashed, and switches to slot A when the
-retries run out. There is no boot control HAL yet: mark the boot successful by
-hand (bit 54 of the attributes of `boot_b` in the GPT of the fourth UFS LUN,
-bit 55 cleared, then the CRCs of both GPT copies).
+retries run out. Qualcomm's boot control HAL keeps that state in the GPT
+attributes, where the bootloader reads it: after a flash, vold checkpoints the first boot
+and marks the slot successful when it commits (j606l-boot-successful does it
+too, in place of update_verifier). If the HAL fails, vold reboots ("Checkpoint
+commit failed") and every reboot uses a retry: catch it in the bootloader
+and bring slot B back with `fastboot set_active b`.
 
 Never use the factory reset of another Android installed next to this one:
 the stock recovery wipes `userdata` and `metadata`.

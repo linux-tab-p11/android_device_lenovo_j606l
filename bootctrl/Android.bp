@@ -1,0 +1,11 @@
+cc_binary {
+    name: "j606l-boot-successful",
+    srcs: ["j606l-boot-successful.cpp"],
+    vendor: true,
+    shared_libs: [
+        "android.hardware.boot-V1-ndk",
+        "libbase",
+        "libbinder_ndk",
+    ],
+    cflags: ["-Wall", "-Werror"],
+}

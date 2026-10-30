@@ -1,0 +1,3 @@
+# Client of the boot control HAL
+binder_use(j606l_boot_successful)
+hal_client_domain(j606l_boot_successful, hal_bootctl)

@@ -6,6 +6,10 @@ on init
     # DEBUG: log collection from the start (/metadata is mounted by the first stage)
     start j606l_log
 
+on early-init
+    # The boot control HAL finds the partitions in /dev/block/bootdevice/by-name
+    symlink /dev/block/platform/soc@0/4804000.ufshc /dev/block/bootdevice
+
 on early-fs
     start vold
     # Lenovo's persist partition (factory Bluetooth address), read only
@@ -88,6 +92,7 @@ on boot
     # 50% while the user touches the screen, low otherwise
 
 on property:sys.boot_completed=1
+    start j606l_boot_successful
     # The power HAL parses powerhint.json at start but only applies it once
     # this is set (no boosts during boot)
     setprop vendor.powerhal.init 1
@@ -173,6 +178,13 @@ service vendor.bluetooth-default /vendor/bin/hw/android.hardware.bluetooth-servi
     disabled
 
 # Factory Bluetooth address: without it hci0 stays "unconfigured"
+service j606l_boot_successful /vendor/bin/j606l-boot-successful
+    class core
+    user root
+    group root
+    oneshot
+    disabled
+
 service set_bdaddr /vendor/bin/set_bdaddr.sh
     class core
     user root

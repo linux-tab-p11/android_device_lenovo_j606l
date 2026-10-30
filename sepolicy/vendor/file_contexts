@@ -2,6 +2,8 @@
 /vendor/bin/rmtfs                u:object_r:rmtfs_exec:s0
 /vendor/bin/set_bdaddr\.sh       u:object_r:set_bdaddr_exec:s0
 /vendor/bin/j606l-bdaddr         u:object_r:set_bdaddr_exec:s0
+/vendor/bin/j606l-boot-successful u:object_r:j606l_boot_successful_exec:s0
+/vendor/bin/hw/android\.hardware\.boot-service\.qti u:object_r:hal_bootctl_default_exec:s0
 /vendor/bin/j606l-hw\.sh         u:object_r:j606l_hw_exec:s0
 /vendor/bin/j606l-wlan\.sh       u:object_r:j606l_hw_exec:s0
 /vendor/bin/j606l-audio\.sh      u:object_r:j606l_hw_exec:s0
@@ -52,6 +54,9 @@
 /dev/block/by-name/(modemst1|modemst2|fsg|fsc)   u:object_r:modem_efs_block_device:s0
 /dev/block/platform/soc@0/4804000\.ufshc/by-name/super u:object_r:super_block_device:s0
 /dev/block/by-name/super                         u:object_r:super_block_device:s0
+# LUNs 0, 1, 2 and 4: the LUNs with A/B partitions (recovery and vbmeta_system,
+# xbl_a, xbl_b, the others), whose GPT the boot control HAL rewrites
+/dev/block/sd[abce]                              u:object_r:ab_gpt_block_device:s0
 /dev/block/platform/soc@0/4804000\.ufshc/by-name/userdata u:object_r:userdata_block_device:s0
 /dev/block/by-name/userdata                      u:object_r:userdata_block_device:s0
 /dev/block/platform/soc@0/4804000\.ufshc/by-name/metadata u:object_r:metadata_block_device:s0
