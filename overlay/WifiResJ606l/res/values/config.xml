@@ -5,4 +5,12 @@
         down), so the framework can use a random MAC address per network
     -->
     <bool name="config_wifi_connected_mac_randomization_supported">true</bool>
+
+    <!--
+        No SIM, so no country from the mobile network: take it from the
+        country element that nearby access points announce in their beacons,
+        and the radio gets the channels and powers of that country instead of
+        the "world" domain
+    -->
+    <bool name="config_wifiUpdateCountryCodeFromScanResultGeneric">true</bool>
 </resources>
