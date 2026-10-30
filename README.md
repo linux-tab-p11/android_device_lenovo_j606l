@@ -34,14 +34,33 @@ breakfast j606l
 m bootimage systemimage vendorimage
 ```
 
-## Development install (never touches the stock Android)
+## Install
 
-The tablet keeps the stock Android in slot B. This build lives in four logical
-partitions of its own in `super` (`los_system`, `los_vendor`, `los_meta`,
-`los_data`, see `rootdir/etc/fstab.j606l`) and is started with
-`fastboot boot`, so the bootloader, slot B, `userdata` and `metadata` stay as
-they are. `super` has little free space: creating these partitions needs room
-first (for example moving the Linux partition to the microSD).
+The build is installed on slot B, the active one: `boot_b`, `system_b` and
+`vendor_b` (logical partitions of `super`, group `qti_dynamic_partitions_b`),
+with `/metadata` and `/data` on the physical `metadata` and `userdata`
+(see `rootdir/etc/fstab.j606l`). `/data` is f2fs with file-based encryption:
+software KeyMint, contents encrypted by the UFS inline crypto engine. The
+stock `dtbo` and `vbmeta` stay as they are (the stock `vbmeta_b` must have
+verification disabled), and so does `recovery_b`: the stock recovery and its
+fastbootd.
 
-The stock `dtbo` must be replaced by the empty 2-byte image, as for Linux; put
-the stock one back to boot the stock Android again.
+```
+fastboot reboot fastboot
+fastboot flash system system.img
+fastboot flash vendor vendor.img
+fastboot reboot bootloader
+fastboot erase metadata      # or flash an empty ext4: the first stage cannot format it
+fastboot erase userdata      # formatted at the first boot
+fastboot flash boot_b boot.img
+fastboot reboot
+```
+
+The bootloader resets the A/B state of slot B (retry count 7, boot not marked
+successful) whenever `boot_b` is flashed, and switches to slot A when the
+retries run out. There is no boot control HAL yet: mark the boot successful by
+hand (bit 54 of the attributes of `boot_b` in the GPT of the fourth UFS LUN,
+bit 55 cleared, then the CRCs of both GPT copies).
+
+Never use the factory reset of another Android installed next to this one:
+the stock recovery wipes `userdata` and `metadata`.

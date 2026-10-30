@@ -56,9 +56,9 @@ BOARD_KERNEL_CMDLINE := \
 # permissive (androidboot.selinux=permissive, honoured by userdebug builds),
 # collect the denials, update the policy, and only then go back to enforcing
 
-# Partitions. Development layout: booted with "fastboot boot", system and
-# vendor in our own logical partitions (see fstab.j606l and the README); no
-# A/B updates, no recovery, slot B with the stock Android left untouched.
+# Partitions: installed on slot B (boot_b, system_b and vendor_b in super,
+# userdata, metadata; see fstab.j606l and the README). No A/B updates, and no
+# recovery of our own: recovery_b keeps the stock one, with its fastbootd.
 AB_OTA_UPDATER := false
 TARGET_NO_RECOVERY := true
 BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
@@ -68,14 +68,16 @@ BOARD_SUPER_PARTITION_GROUPS := j606l_dynamic_partitions
 BOARD_J606L_DYNAMIC_PARTITIONS_PARTITION_LIST := system vendor
 BOARD_J606L_DYNAMIC_PARTITIONS_SIZE := 4294967296
 
-# /metadata (los_meta) is mounted in the first stage: its mount point must
-# exist in the system image, which becomes the root
+# /metadata is mounted in the first stage: its mount point must exist in the
+# system image, which becomes the root
 BOARD_USES_METADATA_PARTITION := true
 
 BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
-BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := f2fs
 TARGET_USERIMAGES_USE_EXT4 := true
+# make_f2fs and fsck.f2fs, to format and check /data
+TARGET_USERIMAGES_USE_F2FS := true
 # product and system_ext inside system: one partition less to make room for
 TARGET_COPY_OUT_PRODUCT := system/product
 TARGET_COPY_OUT_SYSTEM_EXT := system/system_ext
