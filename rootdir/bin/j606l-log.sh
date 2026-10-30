@@ -1,13 +1,14 @@
 #!/vendor/bin/sh
-# Debug: save logs and state to /metadata/j606l-log (ml_meta, mounted early) every 5 s for 10 minutes,
-# to read them later from Linux (ml_meta partition) when adb does not work.
+# Debug: save logs and state to /metadata/j606l-log (mounted by the first stage) every 5 s for 10 minutes,
+# to read them later from Linux (metadata partition) when adb does not work: Linux cannot read the encrypted /data.
+# /metadata is small (16 MiB) and also used by vold and aconfig: about 3.5 MB of logs at most.
 D=${1:-/metadata/j606l-log}
 mkdir -p $D
 i=0
 while [ $i -lt 120 ]; do
 	cat /sys/fs/selinux/enforce > $D/enforce 2>&1
-	dmesg > $D/dmesg.txt 2>&1
-	/system/bin/logcat -d -b all > $D/logcat.txt 2>&1
+	dmesg 2>&1 | tail -c 1500000 > $D/dmesg.txt
+	/system/bin/logcat -d -b all 2>&1 | tail -c 1500000 > $D/logcat.txt
 	getprop > $D/props.txt 2>&1
 	ps -A -o PID,USER,LABEL,STAT,NAME > $D/ps.txt 2>&1
 	ls -l /sys/class/udc /config/usb_gadget/g1/configs/b.1 > $D/usb.txt 2>&1
@@ -34,9 +35,12 @@ while [ $i -lt 120 ]; do
 			[ -n "$p" ] && { echo "######## $s $p"; /system/bin/debuggerd -b $p; }
 		done >> $D/stacks.txt 2>&1
 	fi
-	# Service crashes: tombstones and dropbox, if /data is mounted
+	# Service crashes: the two latest tombstones, if /data is mounted
+	rm -rf $D/tombstones
 	mkdir -p $D/tombstones
-	cp /data/tombstones/tombstone_* /data/vendor/tombstones/*/* $D/tombstones/ 2>/dev/null
+	for t in $(ls -t /data/tombstones/tombstone_* /data/vendor/tombstones/*/* 2>/dev/null | head -2); do
+		head -c 200000 $t > $D/tombstones/${t##*/}
+	done
 	ls -la /data /data/system /data/tombstones > $D/data-ls.txt 2>&1
 	echo $i > $D/count
 	# Survives a forced power off too
