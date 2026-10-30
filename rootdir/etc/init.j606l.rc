@@ -5,6 +5,9 @@ import /vendor/etc/init/hw/init.j606l.usb.rc
 on init
     # DEBUG: log collection from the start (/metadata is mounted by the first stage)
     start j606l_log
+    # prng_seeder starts in early-init and tries /dev/hw_random only once,
+    # before ueventd has created it: start it again now that coldboot is done
+    restart prng_seeder
 
 on early-init
     # The boot control HAL finds the partitions in /dev/block/bootdevice/by-name
@@ -203,7 +206,8 @@ service wpa_supplicant /vendor/bin/hw/wpa_supplicant \
     disabled
     oneshot
 
-# Debug (userdebug): logs every 5 s for 10 minutes in /metadata/j606l-log
+# Debug (userdebug): logs every 5 s for 10 minutes in /metadata/j606l-log (about
+# 3.5 MB at most: /metadata is the 16 MiB physical partition)
 service j606l_log /vendor/bin/j606l-log.sh
     user root
     group root system log
