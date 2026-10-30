@@ -272,6 +272,13 @@ PRODUCT_COPY_FILES += \
 PRODUCT_VENDOR_PROPERTIES += \
     wifi.interface=wlan0
 
+# Wireless regulatory database (wireless-regdb 2026.09.03, signed with the key
+# the kernel trusts), which cfg80211 loads the first time it needs the rules
+# of a country; without it the radio stays in the "world" domain
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/configs/wifi/regulatory.db:$(TARGET_COPY_OUT_VENDOR)/firmware/regulatory.db \
+    $(DEVICE_PATH)/configs/wifi/regulatory.db.p7s:$(TARGET_COPY_OUT_VENDOR)/firmware/regulatory.db.p7s
+
 # Boot control: Qualcomm's HAL (A/B attributes in the GPT).
 # No update_verifier without A/B updates: j606l-boot-successful marks the slot
 # successful once Android has booted
