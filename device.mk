@@ -357,6 +357,14 @@ PRODUCT_COPY_FILES += \
 PRODUCT_SYSTEM_PROPERTIES += \
     sys.use_memfd=true
 
+# FUSE passthrough: MediaProvider hands reads and writes of /storage/emulated
+# to the kernel, which reaches the files on /data directly instead of going
+# through its daemon. Needs CONFIG_FUSE_PASSTHROUGH_NOCAP (backing files
+# without CAP_SYS_ADMIN, /sys/fs/fuse/features/fuse_passthrough). A system
+# property as well
+PRODUCT_SYSTEM_PROPERTIES += \
+    persist.sys.fuse.passthrough.enable=true
+
 # Development: adb without authorization on userdebug
 ifneq ($(TARGET_BUILD_VARIANT),user)
 PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
