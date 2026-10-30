@@ -1,0 +1,3 @@
+# make_f2fs, when /data is formatted, reads the same sysfs files as fsck
+allow e2fs sysfs_devices_block:dir search;
+allow e2fs sysfs_devices_block:file r_file_perms;

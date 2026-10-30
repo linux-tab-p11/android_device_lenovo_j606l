@@ -1,0 +1,4 @@
+# fsck.f2fs on /data reads the UFS disk features (queue/zoned, the partition
+# attributes) in its sysfs directory
+allow fsck sysfs_devices_block:dir search;
+allow fsck sysfs_devices_block:file r_file_perms;
