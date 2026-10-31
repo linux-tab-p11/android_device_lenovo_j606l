@@ -38,13 +38,16 @@ PRODUCT_PACKAGES += \
     android.hardware.vibrator-service.j606l \
     mapper.minigbm
 
+# minigbm allocates GPU buffers compressed (UBWC): SurfaceFlinger's
+# composition costs 3.7 ms of GPU instead of 6.3. drm_hwcomposer leaves the
+# scaled UBWC layers to the GPU, which the DPU shows corrupted.
+# vendor.minigbm.debug=nocompression turns compression off.
 PRODUCT_VENDOR_PROPERTIES += \
     ro.hardware.egl=mesa \
     ro.hardware.vulkan=freedreno \
     ro.hardware.gralloc=minigbm \
     ro.opengles.version=196610 \
     vendor.hwc.drm.device=/dev/dri/card1 \
-    vendor.minigbm.debug=nocompression \
     ro.sf.lcd_density=240 \
     debug.sf.ignore_hwc_physical_display_orientation=true \
     ro.surface_flinger.primary_display_orientation=ORIENTATION_270
