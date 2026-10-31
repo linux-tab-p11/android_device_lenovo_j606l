@@ -58,22 +58,20 @@ PRODUCT_VENDOR_PROPERTIES += \
 # Settings in a desktop window goes from 37% to 10% late frames (median 46 ms
 # to 21 ms), full screen from 5% to 3%.
 #
-# turnip never autotunes render passes with fewer than 5 draws and renders
-# them in sysmem. That covers almost every SurfaceFlinger composition (one
-# full-screen clear plus a few blended layers), which costs twice the GPU
-# time of GMEM on the A610: RenderEngine on Skia/Vulkan had 65-90% late
-# frames in a desktop window. tune_small lets the autotuner choose for those
-# passes too. Composition then costs the same GPU cycles as on GL (7.2 vs
-# 7.3 M per frame), desktop window 7-10% late frames (GL 10-12%).
+# turnip renders every pass in sysmem. The A610's GMEM is tiny (bins of
+# 512x64), and turnip replays every draw in each bin with about 0.1 ms of
+# overhead per bin: a full-screen pass of SystemUI costs 11.3 ms in GMEM and
+# 3.6 ms in sysmem (UBWC buffers). Its autotuner nearly always picks GMEM.
+# With sysmem, late frames go from 12-13% to 1.5-2% in a desktop window,
+# from 11-12% to 6-8% in the app drawer and from 10-12% to 8% in recents.
 #
-# RenderEngine stays on GL all the same: Skia/Vulkan with tune_small makes
-# the SoC crash (Qualcomm CrashDump) when plugging the cable in wakes the
-# tablet from suspend, right as the GPU resumes (5 times in about 7 tries;
-# never with GL, nor with Vulkan without tune_small, nor waking with the
-# power key). tune_small stays for the apps, which showed no problem.
+# RenderEngine stays on GL (freedreno), whose GMEM path is efficient: 3.5 ms
+# per composition against 5.0 in sysmem. Skia/Vulkan in RenderEngine with
+# GMEM passes (autotune tune_small) made the SoC crash (Qualcomm CrashDump)
+# when plugging the cable in woke the tablet from suspend.
 PRODUCT_VENDOR_PROPERTIES += \
     debug.sf.enable_layer_caching=true \
-    debug.mesa.tu.autotune.flags=tune_small \
+    debug.mesa.tu.debug=sysmem \
     debug.renderengine.backend=skiaglthreaded
 
 # Vulkan for the UI (HWUI on Skia/Vulkan, TARGET_USES_VULKAN in
