@@ -58,12 +58,14 @@ PRODUCT_VENDOR_PROPERTIES += \
 # Settings in a desktop window goes from 37% to 10% late frames (median 46 ms
 # to 21 ms), full screen from 5% to 3%.
 #
-# turnip renders every pass in sysmem. The A610's GMEM is tiny (bins of
-# 512x64), and turnip replays every draw in each bin with about 0.1 ms of
-# overhead per bin: a full-screen pass of SystemUI costs 11.3 ms in GMEM and
-# 3.6 ms in sysmem (UBWC buffers). Its autotuner nearly always picks GMEM.
-# With sysmem, late frames go from 12-13% to 1.5-2% in a desktop window,
-# from 11-12% to 6-8% in the app drawer and from 10-12% to 8% in recents.
+# turnip renders the passes in sysmem unless it measures GMEM to be faster
+# (autotune prefer_sysmem; tune_small includes the passes with few draws).
+# The A610's GMEM is tiny (bins of 416x80 at 1200x2000, 75 of them) and
+# every full-screen draw is replayed in each bin: a full-screen pass of
+# SystemUI costs 8.6-11.3 ms of GPU in GMEM and 3.6 ms in sysmem (UBWC
+# buffers), but the default bandwidth-based autotuner nearly always picks
+# GMEM. Late frames go from 12-13% to about 2% in a desktop window, from
+# 11-12% to 7% in the app drawer and from 10-12% to 9% in recents.
 #
 # RenderEngine stays on GL (freedreno), whose GMEM path is efficient: 3.5 ms
 # per composition against 5.0 in sysmem. Skia/Vulkan in RenderEngine with
@@ -71,7 +73,8 @@ PRODUCT_VENDOR_PROPERTIES += \
 # when plugging the cable in woke the tablet from suspend.
 PRODUCT_VENDOR_PROPERTIES += \
     debug.sf.enable_layer_caching=true \
-    debug.mesa.tu.debug=sysmem \
+    debug.mesa.tu.autotune.algo=prefer_sysmem \
+    debug.mesa.tu.autotune.flags=tune_small \
     debug.renderengine.backend=skiaglthreaded
 
 # Vulkan for the UI (HWUI on Skia/Vulkan, TARGET_USES_VULKAN in
