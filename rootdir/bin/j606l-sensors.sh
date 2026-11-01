@@ -14,7 +14,10 @@ R=/data/vendor/hexagonrpc
 mkdir -p $R/sensors $R/socinfo
 rm -rf $R/sensors/config
 ln -sfn /vendor/etc/sensors/sns_reg_config $R/sensors/sns_reg.conf
-if [ ! -d $R/sensors/registry ]; then
+# Also when empty: a copy attempted before persist was mounted left an empty
+# directory, and without the registry the SSC exposes no sensor at all
+if [ -z "$(ls -A $R/sensors/registry 2>/dev/null)" ]; then
+	rm -rf $R/sensors/registry
 	cp -r /mnt/vendor/persist/sensors/registry/registry $R/sensors/registry ||
 		mkdir -p $R/sensors/registry
 fi
