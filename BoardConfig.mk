@@ -114,11 +114,13 @@ $(call soong_config_set,lineage_health,charging_control_charging_disabled,inhibi
 # minigbm with its msm backend (Adreno, display on the msm DRM device)
 $(call soong_config_set,minigbm,platform,msm)
 
-# Wi-Fi: ath10k through nl80211. The AIDL Wi-Fi HAL with goldfish's legacy HAL
-# ("emulator"), which only speaks plain nl80211: Qualcomm's (qcwcn) needs QCA
-# vendor commands that the mainline driver does not have. With the HAL the
-# framework gets the factory MAC address and randomizes the MAC per network.
-BOARD_WLAN_DEVICE := emulator
+# Wi-Fi: ath10k through nl80211. No legacy HAL is linked into the AIDL Wi-Fi
+# HAL (BOARD_WLAN_DEVICE unset): it loads ours, libwifi-hal-j606l (wifi/hal),
+# from /vendor/etc/wifi/vendor_hals. Qualcomm's (qcwcn) needs QCA vendor
+# commands that the mainline driver does not have.
+# One STA plus one AP (hotspot) or one P2P group, on the same channel: the
+# interface combinations of ath10k with the WCN3990 firmware (ath10k_tlv_if_comb).
+WIFI_HIDL_FEATURE_DUAL_INTERFACE := true
 WPA_SUPPLICANT_VERSION := VER_0_8_X
 BOARD_WPA_SUPPLICANT_DRIVER := NL80211
 BOARD_HOSTAPD_DRIVER := NL80211

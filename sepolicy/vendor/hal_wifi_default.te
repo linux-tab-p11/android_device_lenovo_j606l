@@ -1,4 +1,9 @@
-# goldfish's legacy Wi-Fi HAL (nl80211) watches the interfaces over rtnetlink
+# The AIDL Wi-Fi HAL watches the interfaces over rtnetlink
 allow hal_wifi_default self:netlink_route_socket { create_socket_perms_no_ioctl nlmsg_read nlmsg_write };
 # The Wi-Fi HAL publishes the firmware and driver versions
 set_prop(hal_wifi_default, vendor_wifi_prop)
+# libwifi-hal-j606l reads the firmware and driver versions with ethtool
+allowxperm hal_wifi_default self:udp_socket ioctl SIOCETHTOOL;
+# ioctls on an interface that just went away (hotspot) make the kernel try to
+# load a "netdev-<name>" module: nothing to load
+dontaudit hal_wifi_default self:capability sys_module;

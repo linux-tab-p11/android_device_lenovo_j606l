@@ -264,6 +264,7 @@ PRODUCT_COPY_FILES += \
 # the Wi-Fi HAL alternates STA and AP mode on wlan0
 PRODUCT_PACKAGES += \
     android.hardware.wifi-service \
+    libwifi-hal-j606l \
     hostapd \
     wpa_supplicant \
     wpa_supplicant.conf

@@ -1,0 +1,27 @@
+// Legacy Wi-Fi HAL for ath10k on nl80211, loaded by android.hardware.wifi-service
+// through /vendor/etc/wifi/vendor_hals/j606l.xml
+cc_library_shared {
+    name: "libwifi-hal-j606l",
+    vendor: true,
+    srcs: ["wifi_hal.cpp"],
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wno-unused-parameter",
+    ],
+    shared_libs: [
+        "libnl",
+        "liblog",
+    ],
+    header_libs: ["wifi_legacy_headers"],
+    required: ["j606l-wifi-vendor-hal.xml"],
+}
+
+prebuilt_etc {
+    name: "j606l-wifi-vendor-hal.xml",
+    vendor: true,
+    src: "j606l.xml",
+    sub_dir: "wifi/vendor_hals",
+    filename: "j606l.xml",
+}
