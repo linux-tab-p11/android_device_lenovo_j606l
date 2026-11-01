@@ -208,6 +208,10 @@ PRODUCT_VENDOR_PROPERTIES += \
     ro.hardware.audio.tinyalsa.period_size_step=480 \
     ro.hardware.audio.tinyalsa.input_latency_ms=20
 
+# Speakers follow the display rotation: see vendor.prop
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.audio.monitorRotation=true
+
 # The reference HAL creates its modules from the audio policy configuration
 # and the effects HAL aborts without its own: without them audioserver waits
 # forever and system_server is killed by its watchdog in AudioService.
@@ -251,9 +255,10 @@ PRODUCT_COPY_FILES += \
     frameworks/av/media/libstagefright/data/media_codecs_google_c2_audio.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_c2_audio.xml \
     frameworks/av/media/libstagefright/data/media_codecs_google_c2_video.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_c2_video.xml
 
-# Resource overlays of the framework and of the Wi-Fi module
+# Resource overlays of the framework, SystemUI and the Wi-Fi module
 PRODUCT_PACKAGES += \
     FrameworksResJ606l \
+    SystemUIResJ606l \
     WifiResJ606l
 
 # Display: brightness map of the built-in panel (port 0) and its minimum

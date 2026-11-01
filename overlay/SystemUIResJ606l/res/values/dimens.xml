@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        The USB-C port is in the middle of the right edge in the natural
+        (landscape) orientation: start the charging ripple there, not from
+        the middle of the bottom edge
+    -->
+    <item name="physical_charger_port_location_normalized_x" type="dimen" format="float">1.0</item>
+    <item name="physical_charger_port_location_normalized_y" type="dimen" format="float">0.5</item>
+</resources>

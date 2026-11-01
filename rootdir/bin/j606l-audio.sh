@@ -20,9 +20,13 @@ m "PRIMARY_TDM_RX_0 Audio Mixer MultiMedia1" 1
 m "MultiMedia3 Mixer TX_CODEC_DMA_TX_3" 1
 m "MultiMedia2 Mixer SEC_MI2S_TX" 1
 
-# Speakers: Android does the volume, the amplifiers stay at 0 dB
+# Speakers: Android does the volume, the amplifiers stay at 0 dB.
+# The ACF gives the top speakers slots 2-3, empty with a stereo stream:
+# all four on slots 0-1. The audio HAL picks the channel of each one
+# by the rotation (ro.hardware.audio.tinyalsa.rotation_controls)
 for n in 0 1 2 3; do
 	m "Speaker $n Playback Volume" 191
+	m "Speaker $n RX Slots" 3
 done
 
 # Microphones (Mic device and BootSequence of the profile)

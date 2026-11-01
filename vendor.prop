@@ -1,0 +1,8 @@
+# Properties with spaces, which PRODUCT_VENDOR_PROPERTIES cannot hold
+
+# Four speakers, all on the stereo stream (j606l-audio.sh): in the natural
+# orientation amp 0 is bottom left, 1 bottom right, 2 top right, 3 top left.
+# AudioService reports the display rotation (ro.audio.monitorRotation) and
+# ModulePrimary (our hardware/interfaces fork) sets each one's channel
+# (1 left, 2 right) for rotations 0, 90, 180 and 270, keeping left on the left
+ro.hardware.audio.tinyalsa.rotation_controls=Speaker 0 Channel=1,2,2,1;Speaker 1 Channel=2,2,1,1;Speaker 2 Channel=2,1,1,2;Speaker 3 Channel=1,1,2,2
