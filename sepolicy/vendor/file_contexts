@@ -50,6 +50,7 @@
 /dev/block/zram0                                 u:object_r:swap_block_device:s0
 /dev/fastrpc-.*                                  u:object_r:fastrpc_device:s0
 /dev/qcom_rmtfs_mem1                             u:object_r:rmtfs_mem_device:s0
+/dev/cpu_dma_latency                             u:object_r:cpu_dma_latency_device:s0
 /dev/block/platform/soc@0/4804000\.ufshc/by-name/(modemst1|modemst2|fsg|fsc) u:object_r:modem_efs_block_device:s0
 /dev/block/by-name/(modemst1|modemst2|fsg|fsc)   u:object_r:modem_efs_block_device:s0
 /dev/block/platform/soc@0/4804000\.ufshc/by-name/super u:object_r:super_block_device:s0

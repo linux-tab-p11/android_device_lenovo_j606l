@@ -27,9 +27,28 @@
       "Values": ["950000000", "600000000", "320000000"],
       "DefaultIndex": 2,
       "ResetOnInit": true
+    },
+    {
+      "Name": "PMQoSCpuDmaLatency",
+      "Path": "/dev/cpu_dma_latency",
+      "Values": ["44", "7fffffff"],
+      "DefaultIndex": 1,
+      "HoldFd": true
     }
   ],
   "Actions": [
+    {
+      "PowerHint": "INTERACTION",
+      "Node": "PMQoSCpuDmaLatency",
+      "Duration": 0,
+      "Value": "44"
+    },
+    {
+      "PowerHint": "LAUNCH",
+      "Node": "PMQoSCpuDmaLatency",
+      "Duration": 5000,
+      "Value": "44"
+    },
     {
       "PowerHint": "INTERACTION",
       "Node": "CPULittleClusterMinFreq",

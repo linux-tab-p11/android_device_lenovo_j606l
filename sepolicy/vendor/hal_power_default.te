@@ -5,3 +5,6 @@ dontaudit hal_power_default hal_thermal_service:service_manager find;
 allow hal_power_default sysfs_devices_system_cpu:file rw_file_perms;
 r_dir_file(hal_power_default, sysfs_gpu)
 allow hal_power_default sysfs_gpu:file rw_file_perms;
+
+# configs/powerhint.json: CPU latency request (no power collapse) while interacting
+allow hal_power_default cpu_dma_latency_device:chr_file rw_file_perms;

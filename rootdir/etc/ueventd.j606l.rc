@@ -6,3 +6,5 @@
 # Cameras (camss media graph, sensor and CSI subdevices), for the camera HAL
 /dev/media*               0660   system     camera
 /dev/v4l-subdev*          0660   system     camera
+# CPU latency requests of the power HAL (configs/powerhint.json)
+/dev/cpu_dma_latency      0660   system     system
