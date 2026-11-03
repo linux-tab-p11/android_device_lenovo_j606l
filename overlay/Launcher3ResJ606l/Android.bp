@@ -1,0 +1,4 @@
+runtime_resource_overlay {
+    name: "Launcher3ResJ606l",
+    vendor: true,
+}

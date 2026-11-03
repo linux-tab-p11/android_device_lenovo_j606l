@@ -255,9 +255,10 @@ PRODUCT_COPY_FILES += \
     frameworks/av/media/libstagefright/data/media_codecs_google_c2_audio.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_c2_audio.xml \
     frameworks/av/media/libstagefright/data/media_codecs_google_c2_video.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_c2_video.xml
 
-# Resource overlays of the framework, SystemUI and the Wi-Fi module
+# Resource overlays of the framework, SystemUI, Launcher3 and the Wi-Fi module
 PRODUCT_PACKAGES += \
     FrameworksResJ606l \
+    Launcher3ResJ606l \
     SystemUIResJ606l \
     WifiResJ606l
 
