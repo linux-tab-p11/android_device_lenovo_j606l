@@ -44,8 +44,9 @@ BOARD_MKBOOTIMG_ARGS += --ramdisk_offset $(BOARD_RAMDISK_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --tags_offset $(BOARD_KERNEL_TAGS_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --dtb_offset $(BOARD_DTB_OFFSET)
 
+# No console=tty0: the kernel has no fbcon here, and the splash screen of the
+# bootloader stays until the boot animation
 BOARD_KERNEL_CMDLINE := \
-    console=tty0 \
     printk.devkmsg=on \
     log_buf_len=8M \
     androidboot.hardware=j606l \
