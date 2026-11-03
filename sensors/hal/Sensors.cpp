@@ -18,6 +18,9 @@
 #include "Sensors.h"
 
 #include <log/log.h>
+#include <algorithm>
+#include <optional>
+#include <thread>
 #include <utils/SystemClock.h>
 
 using ::aidl::android::hardware::common::fmq::MQDescriptor;
@@ -25,32 +28,73 @@ using ::ndk::ScopedAStatus;
 
 namespace aidl::android::hardware::sensors {
 
+namespace {
+
+struct Found {
+    ssc::Suid suid;
+    ssc::Attributes attrs;
+};
+
+/* The hub sensor for a description, if the hub has one */
+bool findSensor(ssc::Client& client, const SscSensorDesc& desc, Found& out) {
+    for (const auto& suid : client.lookup(desc.sscType)) {
+        ssc::Attributes attrs;
+        if (!client.attributes(suid, attrs)) continue;
+        int64_t stream = ssc::STREAM_CONTINUOUS;
+        auto it = attrs.find(ssc::ATTR_STREAM_TYPE);
+        if (it != attrs.end() && !it->second.empty()) stream = it->second[0].i;
+        if (desc.streamType >= 0 && stream != desc.streamType) continue;
+        out = {suid, attrs};
+        return true;
+    }
+    return false;
+}
+
+}  // namespace
+
+/*
+ * sensorservice requires the same sensors with the same handles when it
+ * reconnects to a restarted HAL, and aborts otherwise. Each sensor takes the
+ * handle of its place in the description table, and the hub is asked until
+ * it reports sensors and the set stays the same for 3 seconds: after an ADSP
+ * restart the hub starts empty and its sensors come back one by one.
+ */
 Sensors::Sensors(ssc::Client& client) : mClient(client) {
-    int32_t handle = 1;
-    for (const auto& desc : sscSensorDescs()) {
-        auto suids = mClient.lookup(desc.sscType);
-        std::shared_ptr<SscSensor> chosen;
-        for (const auto& suid : suids) {
-            ssc::Attributes attrs;
-            if (!mClient.attributes(suid, attrs)) continue;
-            int64_t stream = ssc::STREAM_CONTINUOUS;
-            auto it = attrs.find(ssc::ATTR_STREAM_TYPE);
-            if (it != attrs.end() && !it->second.empty()) stream = it->second[0].i;
-            if (desc.streamType >= 0 && stream != desc.streamType) continue;
-            chosen = std::make_shared<SscSensor>(
-                    handle, desc, suid, attrs, mClient,
-                    [this](const std::vector<Event>& ev, bool wakeup) { postEvents(ev, wakeup); });
-            break;
+    const auto& descs = sscSensorDescs();
+    std::vector<std::optional<Found>> found;
+    std::vector<bool> present, previous;
+    int stable = 0;
+    for (int attempt = 0; attempt < 30; attempt++) {
+        if (attempt > 0) std::this_thread::sleep_for(std::chrono::seconds(1));
+        found.assign(descs.size(), std::nullopt);
+        present.assign(descs.size(), false);
+        for (size_t i = 0; i < descs.size(); i++) {
+            Found f;
+            if (findSensor(mClient, descs[i], f)) {
+                found[i] = f;
+                present[i] = true;
+            }
         }
-        if (!chosen) {
+        bool any = std::find(present.begin(), present.end(), true) != present.end();
+        stable = (any && present == previous) ? stable + 1 : 0;
+        if (stable >= 3) break;
+        previous = present;
+    }
+
+    for (size_t i = 0; i < descs.size(); i++) {
+        const auto& desc = descs[i];
+        if (!found[i]) {
             ALOGW("no hub sensor for %s", desc.sscType);
             continue;
         }
+        const int32_t handle = static_cast<int32_t>(i) + 1;
+        auto chosen = std::make_shared<SscSensor>(
+                handle, desc, found[i]->suid, found[i]->attrs, mClient,
+                [this](const std::vector<Event>& ev, bool wakeup) { postEvents(ev, wakeup); });
         ALOGI("handle %d: %s (%s) %s", handle, chosen->info().name.c_str(), desc.sscType,
               chosen->suid().str().c_str());
         mSensors[handle] = chosen;
         mBySuid[chosen->suid()] = chosen;
-        handle++;
     }
     /* mBySuid does not change from here on */
     mClient.set_handler([this](const ssc::Event& e) {
