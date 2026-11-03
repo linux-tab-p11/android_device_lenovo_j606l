@@ -20,7 +20,16 @@ TARGET_NO_BOOTLOADER := true
 # Kernel: the quasi-mainline tree shared with Linux (linux-tab-p11/linux-sm6115,
 # branch j606l), configured with its fragments in arch/arm64/configs/
 TARGET_KERNEL_SOURCE := kernel/lenovo/sm6115
-TARGET_KERNEL_CONFIG := defconfig j606l.config j606l-android.config j606l-lxc.config
+TARGET_KERNEL_CONFIG := defconfig j606l.config j606l-android.config j606l-lxc.config j606l-features.config j606l-trim.config
+# BTF: resolve_btfids builds its libbpf against libelf and with -Werror,
+# and pahole generates the type information. Take libelf and pahole from
+# the kernel build tools of the tree rather than from the build host, and
+# keep the host clang from failing on its warning about the GCC it picks
+KERNEL_BUILD_TOOLS := $(abspath prebuilts/kernel-build-tools/linux-x86)
+TARGET_KERNEL_ADDITIONAL_FLAGS := \
+    HOSTCFLAGS="-Wno-gcc-install-dir-libstdcxx -I$(KERNEL_BUILD_TOOLS)/include" \
+    HOSTLDFLAGS="-L$(KERNEL_BUILD_TOOLS)/lib64 -Wl,-rpath,$(KERNEL_BUILD_TOOLS)/lib64" \
+    PAHOLE=$(KERNEL_BUILD_TOOLS)/bin/pahole
 TARGET_KERNEL_ARCH := arm64
 TARGET_KERNEL_CLANG_COMPILE := true
 BOARD_KERNEL_IMAGE_NAME := Image.gz
