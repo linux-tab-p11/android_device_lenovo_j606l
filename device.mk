@@ -156,7 +156,7 @@ PRODUCT_PACKAGES += \
 # pixel format minui allocates an RGB565 framebuffer, which gr_clear() fills
 # with 32-bit pixels: the charger crashed on its first frame, over and over.
 # The panel is portrait: rotate the drawing a quarter turn counterclockwise to
-# match the landscape UI.
+# match the landscape UI. Recovery uses the same properties.
 PRODUCT_VENDOR_PROPERTIES += \
     ro.minui.pixel_format=RGBX_8888 \
     ro.minui.default_rotation=ROTATION_LEFT
@@ -298,7 +298,19 @@ PRODUCT_SOONG_NAMESPACES += \
 
 PRODUCT_PACKAGES += \
     android.hardware.boot-service.qti \
+    android.hardware.boot-service.qti.recovery \
     j606l-boot-successful
+
+# Recovery: health HAL (battery for fastbootd) and fastboot HAL
+PRODUCT_PACKAGES += \
+    android.hardware.fastboot-service.example_recovery \
+    android.hardware.health-service.example_recovery
+
+# Recovery: USB gadget for adb and fastbootd, and the touch firmware, which
+# ueventd looks for in /vendor/firmware (the vendor partition is not mounted)
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/rootdir/etc/init.recovery.j606l.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.j606l.rc \
+    vendor/lenovo/j606l/proprietary/vendor/firmware/Himax_firmware.bin:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/Himax_firmware.bin
 
 # Bluetooth (hci_qca, HCI user channel)
 PRODUCT_PACKAGES += \

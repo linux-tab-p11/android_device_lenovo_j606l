@@ -6,3 +6,6 @@ allow hal_bootctl_default block_device:blk_file getattr;
 allow hal_bootctl_default ab_gpt_block_device:blk_file rw_file_perms;
 # A/B message in misc
 allow hal_bootctl_default misc_block_device:blk_file rw_file_perms;
+# Binder priority inheritance: in recovery fastbootd calls in at a higher
+# priority, which the serving thread takes over
+allow hal_bootctl_default self:capability sys_nice;

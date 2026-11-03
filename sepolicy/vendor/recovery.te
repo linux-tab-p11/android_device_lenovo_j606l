@@ -1,0 +1,6 @@
+# The battery level of the recovery UI (healthd's BatteryMonitor). The base
+# policy grants the files of sysfs_batteryinfo; here the power_supply
+# directories carry that label too (genfs_contexts)
+recovery_only(`
+  allow recovery sysfs_batteryinfo:dir r_dir_perms;
+')

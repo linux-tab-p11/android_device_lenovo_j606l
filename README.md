@@ -32,7 +32,7 @@ cp <local_manifests>/j606l.xml .repo/local_manifests/
 repo sync -c -j8
 source build/envsetup.sh
 breakfast j606l
-m bootimage systemimage vendorimage
+m bootimage systemimage vendorimage recoveryimage
 ```
 
 ## Install
@@ -43,10 +43,12 @@ with `/metadata` and `/data` on the physical `metadata` and `userdata`
 (see `rootdir/etc/fstab.j606l`). `/data` is f2fs with file-based encryption:
 software KeyMint, contents encrypted by the UFS inline crypto engine. The
 stock `dtbo` and `vbmeta` stay as they are (the stock `vbmeta_b` must have
-verification disabled), and so does `recovery_b`: the stock recovery and its
-fastbootd.
+verification disabled). `recovery_b` holds the LineageOS recovery of this
+tree, with its fastbootd, on the same kernel; keep a copy of the stock one
+before replacing it.
 
 ```
+fastboot flash recovery_b recovery.img
 fastboot reboot fastboot
 fastboot flash system system.img
 fastboot flash vendor vendor.img
@@ -67,4 +69,4 @@ commit failed") and every reboot uses a retry: catch it in the bootloader
 and bring slot B back with `fastboot set_active b`.
 
 Never use the factory reset of another Android installed next to this one:
-the stock recovery wipes `userdata` and `metadata`.
+its recovery wipes `userdata` and `metadata`.

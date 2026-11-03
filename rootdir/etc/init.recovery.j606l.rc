@@ -1,0 +1,12 @@
+# Recovery and fastbootd: the USB gadget of bootable/recovery/etc/init.rc on
+# configfs, on the DWC3 controller
+on init
+    setprop sys.usb.configfs 1
+    setprop sys.usb.controller 4e00000.usb
+
+# The boot control HAL finds the partitions in /dev/block/bootdevice/by-name:
+# without it there are no slots, and fastbootd cannot tell system_b from system.
+# Made once ueventd has populated /dev: a link made at early-init does not
+# survive in recovery
+on fs
+    symlink /dev/block/platform/soc@0/4804000.ufshc /dev/block/bootdevice

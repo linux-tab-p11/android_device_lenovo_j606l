@@ -57,11 +57,17 @@ BOARD_KERNEL_CMDLINE := \
 # collect the denials, update the policy, and only then go back to enforcing
 
 # Partitions: installed on slot B (boot_b, system_b and vendor_b in super,
-# userdata, metadata; see fstab.j606l and the README). No A/B updates, and no
-# recovery of our own: recovery_b keeps the stock one, with its fastbootd.
+# userdata, metadata; see fstab.j606l and the README). No A/B updates.
 AB_OTA_UPDATER := false
-TARGET_NO_RECOVERY := true
 BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
+
+# Recovery of our own in recovery_b (LineageOS recovery and fastbootd on the
+# same kernel), in place of the stock one. Pixel format and rotation come from
+# the minui properties of the off-mode charger (device.mk), which recovery
+# reads too: the touch has to follow the same quarter turn
+BOARD_RECOVERYIMAGE_PARTITION_SIZE := 100663296
+TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.j606l
+TARGET_RECOVERY_DEFAULT_TOUCH_ROTATION := ROTATION_LEFT
 
 BOARD_SUPER_PARTITION_SIZE := 12884901888
 BOARD_SUPER_PARTITION_GROUPS := j606l_dynamic_partitions
