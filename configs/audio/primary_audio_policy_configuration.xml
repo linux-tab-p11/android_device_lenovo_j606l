@@ -55,6 +55,16 @@
                      samplingRates="48000"
                      channelMasks="AUDIO_CHANNEL_IN_MONO AUDIO_CHANNEL_IN_STEREO"/>
         </mixPort>
+        <!-- Voice communication (the policy adds the VOIP_TX flag): the same
+             microphones through the DBMD8 voice processor, which cancels the
+             echo and reduces the noise. The HAL opens the ALSA device of
+             ro.vendor.audio.voip_tx_address (PCM 1, 16 kHz in 32-bit slots);
+             the framework converts for the apps -->
+        <mixPort name="voip input" role="sink" flags="AUDIO_INPUT_FLAG_VOIP_TX">
+            <profile name="" format="AUDIO_FORMAT_PCM_32_BIT"
+                     samplingRates="16000"
+                     channelMasks="AUDIO_CHANNEL_IN_STEREO"/>
+        </mixPort>
         <mixPort name="mmap_no_irq_in" role="sink" flags="AUDIO_INPUT_FLAG_MMAP_NOIRQ">
             <profile name="" format="AUDIO_FORMAT_PCM_16_BIT"
                              samplingRates="48000"
@@ -102,6 +112,8 @@
         <route type="mix" sink="primary input"
                sources="Built-In Mic"/>
         <route type="mix" sink="mmap_no_irq_in"
+               sources="Built-In Mic"/>
+        <route type="mix" sink="voip input"
                sources="Built-In Mic"/>
 
         <route type="mix" sink="telephony_rx"

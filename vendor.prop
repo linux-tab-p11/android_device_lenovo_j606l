@@ -6,3 +6,7 @@
 # ModulePrimary (our hardware/interfaces fork) sets each one's channel
 # (1 left, 2 right) for rotations 0, 90, 180 and 270, keeping left on the left
 ro.hardware.audio.tinyalsa.rotation_controls=Speaker 0 Channel=1,2,2,1;Speaker 1 Channel=2,2,1,1;Speaker 2 Channel=2,1,1,2;Speaker 3 Channel=1,1,2,2
+
+# Voice communication from the DBMD8 voice processor (echo cancellation), PCM 1:
+# see the "voip input" mix port of primary_audio_policy_configuration.xml
+ro.vendor.audio.voip_tx_address=CARD_0_DEV_1
