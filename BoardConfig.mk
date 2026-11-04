@@ -20,7 +20,8 @@ TARGET_NO_BOOTLOADER := true
 # Kernel: the quasi-mainline tree shared with Linux (linux-tab-p11/linux-sm6115,
 # branch j606l), configured with its fragments in arch/arm64/configs/
 TARGET_KERNEL_SOURCE := kernel/lenovo/sm6115
-TARGET_KERNEL_CONFIG := defconfig j606l.config j606l-android.config j606l-lxc.config j606l-features.config j606l-trim.config
+# The same kernel as Debian and Nura (kernel/build-byron.sh in the port notes)
+TARGET_KERNEL_CONFIG := defconfig j606l.config j606l-android.config j606l-lxc.config j606l-features.config j606l-trim.config j606l-pmos.config
 # BTF: resolve_btfids builds its libbpf against libelf and with -Werror,
 # and pahole generates the type information. Take libelf and pahole from
 # the kernel build tools of the tree rather than from the build host, and
@@ -53,9 +54,16 @@ BOARD_MKBOOTIMG_ARGS += --ramdisk_offset $(BOARD_RAMDISK_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --tags_offset $(BOARD_KERNEL_TAGS_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --dtb_offset $(BOARD_DTB_OFFSET)
 
-# No console=tty0: the kernel has no fbcon here, and the splash screen of the
-# bootloader stays until the boot animation
+# The kernel is shared with Debian and Nura: console=ttynull keeps its deferred
+# fbcon from taking the screen, so the splash screen of the bootloader stays
+# until the boot animation; fuse.android_passthrough=1 enables the FUSE
+# passthrough rules of the Android kernels that MediaProvider needs; the
+# security modules of the Android kernel, without Yama (debuggerd ptraces
+# crashing processes from a child)
 BOARD_KERNEL_CMDLINE := \
+    console=ttynull \
+    fuse.android_passthrough=1 \
+    lsm=landlock,lockdown,loadpin,safesetid,selinux,bpf \
     printk.devkmsg=on \
     log_buf_len=8M \
     androidboot.hardware=j606l \
