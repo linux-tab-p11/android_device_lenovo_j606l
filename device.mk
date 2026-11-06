@@ -229,8 +229,11 @@ PRODUCT_SOONG_NAMESPACES += external/v4l2_codec2
 PRODUCT_PACKAGES += \
     android.hardware.media.c2-service-v4l2 \
     libc2plugin_store
+# The decoder of the AR50 Lite takes at most 8160 macroblocks per frame
+# (1920x1088), whatever the side: larger streams go to a software decoder
 PRODUCT_VENDOR_PROPERTIES += \
     ro.vendor.v4l2_codec2.decode_concurrent_instances=4 \
+    ro.vendor.v4l2_codec2.decode_max_macroblocks=8160 \
     ro.vendor.v4l2_codec2.encode_concurrent_instances=4 \
     ro.vendor.v4l2_codec2.decoder.supported.h264=true \
     ro.vendor.v4l2_codec2.decoder.supported.hevc=true \
