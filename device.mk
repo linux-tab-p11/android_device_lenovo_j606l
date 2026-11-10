@@ -71,8 +71,13 @@ PRODUCT_VENDOR_PROPERTIES += \
 # per composition against 5.0 in sysmem. Skia/Vulkan in RenderEngine with
 # GMEM passes (autotune tune_small) made the SoC crash (Qualcomm CrashDump)
 # when plugging the cable in woke the tablet from suspend.
+# Turnip without "Adreno (TM) NNN" in its name: Flutter's Impeller blocklists
+# Adreno 6xx (for the proprietary driver) and otherwise falls back to GLES,
+# where freedreno renders its MSAA passes in hundreds of GMEM bins (~450 ms
+# per frame while drawing with the pen).
 PRODUCT_VENDOR_PROPERTIES += \
     debug.sf.enable_layer_caching=true \
+    debug.mesa.tu.device.name=Turnip-Adreno-610 \
     debug.mesa.tu.autotune.algo=prefer_sysmem \
     debug.mesa.tu.autotune.flags=tune_small \
     debug.renderengine.backend=skiaglthreaded
