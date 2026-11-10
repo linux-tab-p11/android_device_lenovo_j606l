@@ -59,11 +59,13 @@ BOARD_MKBOOTIMG_ARGS += --dtb_offset $(BOARD_DTB_OFFSET)
 # until the boot animation; fuse.android_passthrough=1 enables the FUSE
 # passthrough rules of the Android kernels that MediaProvider needs; the
 # security modules of the Android kernel, without Yama (debuggerd ptraces
-# crashing processes from a child)
+# crashing processes from a child); GPU preemption on the A610 so the GL
+# composition of SurfaceFlinger does not wait behind every app job
 BOARD_KERNEL_CMDLINE := \
     console=ttynull \
     fuse.android_passthrough=1 \
     lsm=landlock,lockdown,loadpin,safesetid,selinux,bpf \
+    msm.enable_preemption=1 \
     printk.devkmsg=on \
     log_buf_len=8M \
     androidboot.hardware=j606l \
