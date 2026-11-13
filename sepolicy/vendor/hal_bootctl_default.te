@@ -3,6 +3,8 @@
 # whole LUNs (sda, sdb, sdc, sde)
 allow hal_bootctl_default block_device:dir r_dir_perms;
 allow hal_bootctl_default block_device:blk_file getattr;
+# boot, recovery, dtbo and vbmeta have their own type, for fastbootd
+allow hal_bootctl_default boot_block_device:blk_file getattr;
 allow hal_bootctl_default ab_gpt_block_device:blk_file rw_file_perms;
 # A/B message in misc
 allow hal_bootctl_default misc_block_device:blk_file rw_file_perms;
