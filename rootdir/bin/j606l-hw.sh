@@ -27,13 +27,9 @@ if [ -d $H ]; then
 	[ -e $H/spi0.0 ] && echo spi0.0 > $H/unbind 2>/dev/null
 	echo spi0.0 > $H/bind 2>/dev/null
 fi
-# Bluetooth: the WCN3990 initialises at probe time and without firmware hci0
-# stays broken; rebind it now that /vendor/firmware/qca is readable
-B=/sys/bus/serial/drivers/hci_uart_qca
-if [ -d $B ] && [ -e $B/serial0-0 ]; then
-	echo serial0-0 > $B/unbind 2>/dev/null
-	echo serial0-0 > $B/bind 2>/dev/null
-fi
+# Bluetooth: nothing to do. The WCN3990 redoes its setup, firmware included,
+# at every open of hci0 (set_bdaddr, then the HAL). Rebinding the driver here
+# interrupted the setup still in progress: 45 s of useless retries.
 # The GPU loads its firmware at the first open
 for d in /dev/dri/renderD*; do
 	[ -e $d ] && true < $d
