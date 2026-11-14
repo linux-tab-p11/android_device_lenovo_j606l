@@ -17,13 +17,6 @@ r_dir_file(j606l_hw, sysfs_net)
 r_dir_file(j606l_hw, mnt_vendor_file)
 allow j606l_hw sysfs_ath10k_mac:file { getattr w_file_perms };
 
-# j606l-rtc.sh (as system, restore as root): the time from the RTC and the
-# offset in /data/vendor/rtc
-r_dir_file(j606l_hw, sysfs_rtc)
-allow j606l_hw j606l_rtc_data_file:dir rw_dir_perms;
-allow j606l_hw j606l_rtc_data_file:file create_file_perms;
-allow j606l_hw self:capability sys_time;
-
 # j606l-audio.sh (as audioserver): mixer routes, and their dump in
 # /data/vendor/j606l-audio
 allow j606l_hw vendor_file:file rx_file_perms;

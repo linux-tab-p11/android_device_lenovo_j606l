@@ -7,7 +7,6 @@
 /vendor/bin/j606l-hw\.sh         u:object_r:j606l_hw_exec:s0
 /vendor/bin/j606l-wlan\.sh       u:object_r:j606l_hw_exec:s0
 /vendor/bin/j606l-audio\.sh      u:object_r:j606l_hw_exec:s0
-/vendor/bin/j606l-rtc\.sh        u:object_r:j606l_hw_exec:s0
 /vendor/bin/set_udc\.sh          u:object_r:set_udc_exec:s0
 /vendor/bin/j606l-log\.sh        u:object_r:j606l_debug_exec:s0
 /vendor/bin/j606l-pm\.sh         u:object_r:j606l_debug_exec:s0
@@ -71,7 +70,6 @@
 
 # Data of our services
 /data/vendor/tmp/tqftpserv(/.*)?                 u:object_r:tqftpserv_vendor_data_file:s0
-/data/vendor/rtc(/.*)?                           u:object_r:j606l_rtc_data_file:s0
 /data/vendor/j606l-audio(/.*)?                   u:object_r:j606l_audio_data_file:s0
 /data/vendor/hexagonrpc(/.*)?                    u:object_r:hexagonrpcd_data_file:s0
 

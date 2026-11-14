@@ -374,7 +374,6 @@ PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/rootdir/etc/ueventd.j606l.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc \
     $(DEVICE_PATH)/rootdir/bin/j606l-audio.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-audio.sh \
     $(DEVICE_PATH)/rootdir/bin/j606l-hw.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-hw.sh \
-    $(DEVICE_PATH)/rootdir/bin/j606l-rtc.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-rtc.sh \
     $(DEVICE_PATH)/rootdir/bin/j606l-pm.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-pm.sh \
     $(DEVICE_PATH)/rootdir/bin/set_udc.sh:$(TARGET_COPY_OUT_VENDOR)/bin/set_udc.sh \
     $(DEVICE_PATH)/rootdir/bin/set_bdaddr.sh:$(TARGET_COPY_OUT_VENDOR)/bin/set_bdaddr.sh \

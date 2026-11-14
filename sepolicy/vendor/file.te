@@ -4,7 +4,6 @@ type vendor_firmware_file, vendor_file_type, file_type;
 
 # Data of our services in /data/vendor
 type tqftpserv_vendor_data_file, file_type, data_file_type;
-type j606l_rtc_data_file, file_type, data_file_type;
 type j606l_audio_data_file, file_type, data_file_type;
 type hexagonrpcd_data_file, file_type, data_file_type;
 
