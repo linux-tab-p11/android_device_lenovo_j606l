@@ -1,0 +1,2 @@
+# fsck.exfat on the SD card looks at the partition in sysfs, and works without
+dontaudit fsck_untrusted sysfs:dir read;
