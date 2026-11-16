@@ -54,6 +54,8 @@ on post-fs-data
     # until /dev/fastrpc-adsp is there
     mkdir /data/vendor/hexagonrpc 0700 root root
     start j606l_sensors
+    # State of the IPA of the cameras (camera provider)
+    mkdir /data/vendor/j606l-camera 0700 cameraserver camera
 
 on property:vendor.j606l.modem=start
     start tqftpserv

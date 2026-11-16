@@ -8,3 +8,5 @@ service vendor.camera-provider-j606l /vendor/bin/hw/android.hardware.camera.prov
     # libcamera logs to stderr otherwise
     setenv LIBCAMERA_LOG_FILE syslog
     setenv LIBCAMERA_LOG_LEVELS *:INFO
+    # What the IPA learns over the scenes (tintless) outlives the provider
+    setenv LIBCAMERA_IPA_STATE_DIR /data/vendor/j606l-camera

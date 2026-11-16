@@ -6,6 +6,8 @@ type vendor_firmware_file, vendor_file_type, file_type;
 type tqftpserv_vendor_data_file, file_type, data_file_type;
 type j606l_audio_data_file, file_type, data_file_type;
 type hexagonrpcd_data_file, file_type, data_file_type;
+# What the IPA of the cameras learns over the scenes (libcamera)
+type j606l_camera_data_file, file_type, data_file_type;
 
 # sysfs
 type sysfs_remoteproc, sysfs_type, fs_type;
