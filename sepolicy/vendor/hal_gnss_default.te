@@ -1,2 +1,5 @@
 # Location service of the modem: QMI over QRTR
 allow hal_gnss_default self:qipcrtr_socket create_socket_perms_no_ioctl;
+# The last fix, kept over the restarts
+allow hal_gnss_default j606l_gnss_data_file:dir rw_dir_perms;
+allow hal_gnss_default j606l_gnss_data_file:file create_file_perms;

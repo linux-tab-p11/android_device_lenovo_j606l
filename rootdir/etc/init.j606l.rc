@@ -54,6 +54,8 @@ on post-fs-data
     # until /dev/fastrpc-adsp is there
     mkdir /data/vendor/hexagonrpc 0700 root root
     start j606l_sensors
+    # Last fix of the GNSS HAL
+    mkdir /data/vendor/gnss-j606l 0700 gps gps
     # State of the IPA of the cameras (camera provider)
     mkdir /data/vendor/j606l-camera 0700 cameraserver camera
 

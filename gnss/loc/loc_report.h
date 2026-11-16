@@ -22,18 +22,36 @@ enum LocMsg : uint16_t {
     LOC_POSITION_REPORT_IND = 0x0024,
     LOC_SV_INFO_IND = 0x0025,
     LOC_NMEA_IND = 0x0026,         /* 0x01 NMEA sentence */
+    /* Requests of the engine for assistance: the time, the predicted orbits
+       (0x10 list of servers), a position */
+    LOC_INJECT_TIME_REQ_IND = 0x0028,
+    LOC_INJECT_ORBITS_REQ_IND = 0x0029,
+    LOC_INJECT_POSITION_REQ_IND = 0x002A,
     LOC_ENGINE_STATE_IND = 0x002B, /* 0x01 u32: 1 on, 2 off */
     LOC_FIX_SESSION_STATE_IND = 0x002C,
+    /* Predicted orbits (XTRA2) in parts: 0x01 u32 total size, 0x02 u16 parts,
+       0x03 u16 part (from 1), 0x04 u16 length + data, 0x10 u32 format (0 XTRA).
+       Each part is acknowledged by an indication: 0x01 u32 status, 0x10 u16 part */
+    LOC_INJECT_PREDICTED_ORBITS = 0x0035,
+    LOC_GET_ORBITS_VALIDITY = 0x0037, /* indication: 0x10 u64 start (UTC s), u16 hours */
+    LOC_INJECT_UTC_TIME = 0x0038,     /* 0x01 u64 UTC ms, 0x02 u32 uncertainty ms */
+    /* 0x10 f64 latitude, 0x11 f64 longitude, 0x12 f32 circular uncertainty (m),
+       0x13 u8 confidence (%), 0x1B u64 UTC ms, 0x1C u32 age (ms), 0x1D u32 source */
+    LOC_INJECT_POSITION = 0x0039,
     LOC_SET_ENGINE_LOCK = 0x003A,  /* 0x01 u32 lock type; result in an indication */
     LOC_GET_ENGINE_LOCK = 0x003B,  /* result in an indication: 0x01 status, 0x10 lock type */
     LOC_SET_NMEA_TYPES = 0x003E,   /* 0x01 u32 mask */
     LOC_SET_OPERATION_MODE = 0x004A, /* 0x01 u32 mode */
+    LOC_INJECT_XTRA_DATA = 0x00A7,   /* XTRA3: as 0x0035 without the format */
 };
 
 enum : uint64_t {
     LOC_EVENT_POSITION_REPORT = 1 << 0,
     LOC_EVENT_SV_INFO = 1 << 1,
     LOC_EVENT_NMEA = 1 << 2,
+    LOC_EVENT_INJECT_TIME_REQ = 1 << 4,
+    LOC_EVENT_INJECT_ORBITS_REQ = 1 << 5,
+    LOC_EVENT_INJECT_POSITION_REQ = 1 << 6,
     LOC_EVENT_ENGINE_STATE = 1 << 7,
     LOC_EVENT_FIX_SESSION_STATE = 1 << 8,
 };
@@ -54,6 +72,7 @@ enum : uint32_t {
     LOC_ENGINE_LOCK_MI = 2,
     LOC_ENGINE_LOCK_MT = 3,
     LOC_ENGINE_LOCK_ALL = 4,
+    LOC_POSITION_SOURCE_OTHER = 6,
     /* Session status of the position report */
     LOC_SESSION_SUCCESS = 0,
     LOC_SESSION_IN_PROGRESS = 1,
@@ -61,6 +80,9 @@ enum : uint32_t {
 };
 
 /* GGA, RMC, GSV, GSA, VTG: the bits beyond these differ between engines */
+/* Largest part of the predicted orbits a message carries */
+constexpr size_t kLocOrbitsPartSize = 1024;
+
 constexpr uint32_t kLocNmeaTypesBasic = 0x1f;
 /*
  * Plus GLGSV 0x80, GNGSA 0x100, GAGSV 0x800, GAGSA 0x1000, PQGSA 0x8000 and
