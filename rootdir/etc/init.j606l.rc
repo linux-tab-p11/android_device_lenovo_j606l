@@ -243,3 +243,12 @@ on property:vendor.j606l.ct=start
 
 on property:vendor.j606l.ct=stop
     stop j606l_ct
+
+# Watchdog of the application processors (kernel qcom_wdt): when the whole
+# system hangs nothing pets it, and it resets the tablet 30 s later instead of
+# leaving it frozen until the power key is held. The kernel turns off the
+# download mode the bootloader leaves on, so the reset is not a crash dump.
+service watchdogd /system/bin/watchdogd 10 20
+    class core
+    user root
+    group root
