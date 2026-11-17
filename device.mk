@@ -119,6 +119,10 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.location.gps.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.location.gps.xml \
     $(DEVICE_PATH)/configs/gnss/gps_debug.conf:$(TARGET_COPY_OUT_VENDOR)/etc/gps_debug.conf
 
+# Keyboard of the keyboard pack: the square key is overview, not the app drawer
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/configs/keylayout/Vendor_17ef_Product_6103.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/Vendor_17ef_Product_6103.kl
+
 # Cameras (rear OV13B10, front OV8856 on camss): libcamera with the simple
 # pipeline and the software ISP, its camera3 HAL and our AIDL provider for it
 PRODUCT_PACKAGES += \
