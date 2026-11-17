@@ -416,12 +416,15 @@ PRODUCT_SYSTEM_PROPERTIES += \
 PRODUCT_SYSTEM_PROPERTIES += \
     persist.sys.fuse.passthrough.enable=true
 
-# Development: adb without authorization on userdebug
-ifneq ($(TARGET_BUILD_VARIANT),user)
+# USB gadget: init binds it from persist.sys.usb.config. The framework's
+# UsbDeviceManager, which would otherwise pick the functions, needs
+# /sys/class/android_usb (an Android kernel patch, not in mainline): without
+# this default the tablet does not show up on USB at all. adb asks for authorization (ro.adb.secure=1)
+# unless WITH_ADB_INSECURE=true is in the build environment
+# (vendor/lineage/config/common.mk). Debug mode: see init.j606l.rc
+# (androidboot.j606l.debug, persist.vendor.j606l.debug)
 PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
-    ro.adb.secure=0 \
     persist.sys.usb.config=adb
-endif
 
 # Proprietary firmware (private repository vendor/lenovo/j606l)
 $(call inherit-product-if-exists, vendor/lenovo/j606l/j606l-vendor.mk)

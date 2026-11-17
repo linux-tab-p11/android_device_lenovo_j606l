@@ -3,8 +3,6 @@
 import /vendor/etc/init/hw/init.j606l.usb.rc
 
 on init
-    # DEBUG: log collection from the start (/metadata is mounted by the first stage)
-    start j606l_log
     # prng_seeder starts in early-init and tries /dev/hw_random only once,
     # before ueventd has created it: start it again now that coldboot is done
     restart prng_seeder
@@ -31,11 +29,26 @@ on post-fs
 on late-fs
     mount_all /vendor/etc/fstab.${ro.hardware} --late
 
-on post-fs-data && property:ro.debuggable=1
-    # Development: "adb root" without the Developer options switch, which
-    # adbroot_service reads from this file (debuggable builds only)
+# Debug mode, off by default. Two switches:
+# - androidboot.j606l.debug=1 on the kernel command line (a boot image made
+#   with "kernel/mkboot-lineage.sh out.img androidboot.j606l.debug=1"): the
+#   log collector starts in init, before the framework, for boots without adb;
+# - persist.vendor.j606l.debug=1 (setprop as root, then reboot; 0 to turn it
+#   off): the log collector from post-fs-data, every boot.
+# Both also turn on "adb root" without the Developer options switch, which
+# adbroot_service reads from /data/adbroot/enabled. adb asks for authorization
+# unless the build has WITH_ADB_INSECURE (device.mk)
+on init && property:ro.boot.j606l.debug=1
+    start j606l_log
+
+on post-fs-data && property:ro.boot.j606l.debug=1
     mkdir /data/adbroot 0700 root root
     write /data/adbroot/enabled 1
+
+on property:persist.vendor.j606l.debug=1
+    mkdir /data/adbroot 0700 root root
+    write /data/adbroot/enabled 1
+    start j606l_log
 
 on post-fs-data
     mkdir /data/vendor/wifi 0770 wifi wifi
@@ -196,7 +209,7 @@ service wpa_supplicant /vendor/bin/hw/wpa_supplicant \
     disabled
     oneshot
 
-# Debug (userdebug): logs every 5 s for 10 minutes in /metadata/j606l-log (about
+# Debug mode (see above): logs every 5 s for 10 minutes in /metadata/j606l-log (about
 # 3.5 MB at most: /metadata is the 16 MiB physical partition)
 service j606l_log /vendor/bin/j606l-log.sh
     user root
