@@ -1,0 +1,8 @@
+# Off-mode charging: minui draws the battery animation through DRM
+# (/dev/dri/card*, gpu_device), where the platform policy only lets the
+# charger open the fbdev nodes (graphics_device), which this kernel has not:
+# "charger: gr_init failed" and a black screen
+allow charger gpu_device:dir r_dir_perms;
+allow charger gpu_device:chr_file rw_file_perms;
+allow charger_vendor gpu_device:dir r_dir_perms;
+allow charger_vendor gpu_device:chr_file rw_file_perms;
