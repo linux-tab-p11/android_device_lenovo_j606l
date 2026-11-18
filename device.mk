@@ -140,13 +140,19 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     android.hardware.dumpstate-service.j606l
 
-# USB HAL: Type-C port status and role switching from the typec class (tcpm).
+# DRM: ClearKey (AOSP, started on demand), for the apps that play protected
+# media through MediaDrm with clear keys
+PRODUCT_PACKAGES += \
+    android.hardware.drm-service-lazy.clearkey
+
+# USB HAL (usb/, AOSP's example with real USB data on/off and port reset):
+# Type-C port status and role switching from the typec class (tcpm).
 # USB gadget HAL (Qualcomm's, vendor/qcom/opensource/usb/hal): it links the
 # configfs functions and binds the UDC (vendor.usb.controller) for the
 # framework, and reports the link speed. Tethering functions: rndis.rndis and
 # ncm.gs6 (init.j606l.usb.rc, usb_compositions.conf)
 PRODUCT_PACKAGES += \
-    android.hardware.usb-service.example \
+    android.hardware.usb-service.j606l \
     android.hardware.usb.gadget-service.qti
 PRODUCT_VENDOR_PROPERTIES += \
     vendor.usb.rndis.func.name=rndis

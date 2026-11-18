@@ -1,2 +1,11 @@
 # The USB HAL reads the power supply of the Type-C port (tcpm)
 r_dir_file(hal_usb_default, sysfs_batteryinfo)
+# USB data on/off and port reset (usb/Usb.cpp): port_type of the Type-C port,
+# binding of the configfs gadget to the UDC, whose name is in
+# vendor.usb.controller
+allow hal_usb_default sysfs_typec:dir r_dir_perms;
+allow hal_usb_default sysfs_typec:file rw_file_perms;
+allow hal_usb_default sysfs_typec:lnk_file read;
+allow hal_usb_default configfs:dir r_dir_perms;
+allow hal_usb_default configfs:file rw_file_perms;
+get_prop(hal_usb_default, vendor_j606l_prop)
