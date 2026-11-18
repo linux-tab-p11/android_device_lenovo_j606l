@@ -31,6 +31,13 @@
         (measured with quarter circles drawn on the framebuffer): mask them
         with 17, so that no half-visible pixel is left on the edge.
     -->
+    <!--
+        USB peripheral mode: the connection state comes from the UDC
+        (/sys/class/udc/<udc>/state, mainline), not from the uevents of the
+        Android kernels' android_usb device. UsbService still needs
+        /sys/class/android_usb to exist (CONFIG_USB_CONFIGFS_ANDROID_CLASS)
+    -->
+    <bool name="config_enableUdcSysfsUsbStateUpdate">true</bool>
     <dimen name="rounded_corner_radius">17px</dimen>
     <dimen name="rounded_corner_radius_top">17px</dimen>
     <dimen name="rounded_corner_radius_bottom">17px</dimen>

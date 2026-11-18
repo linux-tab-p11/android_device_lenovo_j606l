@@ -5,3 +5,5 @@ vendor_internal_prop(vendor_j606l_prop)
 vendor_public_prop(vendor_graphics_prop)
 # Firmware and driver versions published by the Wi-Fi HAL (vendor.wlan.*)
 vendor_internal_prop(vendor_wifi_prop)
+# Options of the USB gadget HAL (vendor.usb.*), set by the vendor build.prop
+vendor_internal_prop(vendor_usb_prop)

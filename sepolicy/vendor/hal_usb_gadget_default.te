@@ -1,0 +1,11 @@
+# USB gadget HAL (android.hardware.usb.gadget-service.qti): links the functions
+# in configfs, binds the UDC, watches the FunctionFS endpoints of adbd and MTP
+# before pulling the gadget up, reads the link speed of the UDC
+allow hal_usb_gadget_default configfs:dir { create rmdir add_name remove_name write r_dir_perms };
+allow hal_usb_gadget_default configfs:file rw_file_perms;
+allow hal_usb_gadget_default configfs:lnk_file { create unlink read getattr };
+allow hal_usb_gadget_default functionfs:dir { watch watch_reads r_dir_perms };
+allow hal_usb_gadget_default functionfs:file getattr;
+r_dir_file(hal_usb_gadget_default, sysfs_udc)
+get_prop(hal_usb_gadget_default, vendor_j606l_prop)
+get_prop(hal_usb_gadget_default, vendor_usb_prop)

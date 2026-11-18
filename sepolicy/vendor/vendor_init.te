@@ -2,3 +2,5 @@
 set_prop(vendor_init, vendor_j606l_prop)
 # vendor.minigbm.debug from the vendor build.prop
 set_prop(vendor_init, vendor_graphics_prop)
+# vendor.usb.rndis.func.name from the vendor build.prop (gadget HAL)
+set_prop(vendor_init, vendor_usb_prop)

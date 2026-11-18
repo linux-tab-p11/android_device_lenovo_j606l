@@ -1,6 +1,9 @@
 vendor.j606l.                u:object_r:vendor_j606l_prop:s0
 persist.vendor.j606l.        u:object_r:vendor_j606l_prop:s0
 vendor.usb.controller        u:object_r:vendor_j606l_prop:s0 exact string
+# Options of the USB gadget HAL (vendor.usb.rndis.func.name, vendor.usb.config...)
+vendor.usb.                  u:object_r:vendor_usb_prop:s0
+persist.vendor.usb.          u:object_r:vendor_usb_prop:s0
 vendor.mesa.                 u:object_r:vendor_graphics_prop:s0
 vendor.minigbm.               u:object_r:vendor_graphics_prop:s0
 vendor.wlan.                 u:object_r:vendor_wifi_prop:s0

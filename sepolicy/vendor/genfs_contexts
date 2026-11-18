@@ -40,6 +40,10 @@ genfscon sysfs /devices/platform/soc@0/4ac0000.geniqup/4a80000.i2c/i2c-0/0-0060/
 genfscon sysfs /devices/platform/soc@0/4ac0000.geniqup/4a84000.i2c/i2c-1/1-0061/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc@0/4ac0000.geniqup/4a8c000.serial/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc@0/4e00000.usb/wakeup u:object_r:sysfs_wakeup:s0
+# The UDC of the DWC3: system_server reads its state (connected, configured)
+# for the USB notification and the function selection; the platform policy
+# labels only the /sys/class/udc links
+genfscon sysfs /devices/platform/soc@0/4e00000.usb/udc u:object_r:sysfs_udc:s0
 genfscon sysfs /devices/platform/soc@0/5840000.ipa/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc@0/6080000.remoteproc/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc@0/a400000.remoteproc/wakeup u:object_r:sysfs_wakeup:s0

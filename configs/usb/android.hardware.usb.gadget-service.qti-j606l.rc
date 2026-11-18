@@ -1,0 +1,10 @@
+# Qualcomm's gadget HAL, with the shell group as well: MonitorFfs watches
+# /dev/usb-ffs/adb (shell:shell, see init.j606l.usb.rc) to pull the gadget up
+# once adbd has written its descriptors. In /odm: parsed after /vendor, where
+# the original definition is
+service vendor.usbgadget-hal /vendor/bin/hw/android.hardware.usb.gadget-service.qti
+    override
+    interface aidl android.hardware.usb.gadget.IUsbGadget/default
+    class hal
+    user system
+    group system shell mtp usb

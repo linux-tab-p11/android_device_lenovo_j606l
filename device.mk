@@ -140,9 +140,16 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     android.hardware.dumpstate-service.j606l
 
-# USB HAL: Type-C port status and role switching from the typec class (tcpm)
+# USB HAL: Type-C port status and role switching from the typec class (tcpm).
+# USB gadget HAL (Qualcomm's, vendor/qcom/opensource/usb/hal): it links the
+# configfs functions and binds the UDC (vendor.usb.controller) for the
+# framework, and reports the link speed. Tethering functions: rndis.rndis and
+# ncm.gs6 (init.j606l.usb.rc, usb_compositions.conf)
 PRODUCT_PACKAGES += \
-    android.hardware.usb-service.example
+    android.hardware.usb-service.example \
+    android.hardware.usb.gadget-service.qti
+PRODUCT_VENDOR_PROPERTIES += \
+    vendor.usb.rndis.func.name=rndis
 
 # Thermal HAL (Pixel's, configured with JSON): temperatures and the thermal
 # status for the framework; the kernel does the throttling itself
@@ -376,6 +383,8 @@ PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/rootdir/etc/fstab.j606l:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.j606l \
     $(DEVICE_PATH)/rootdir/etc/init.j606l.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.j606l.rc \
     $(DEVICE_PATH)/rootdir/etc/init.j606l.usb.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.j606l.usb.rc \
+    $(DEVICE_PATH)/configs/usb/usb_compositions.conf:$(TARGET_COPY_OUT_ODM)/etc/usb_compositions.conf \
+    $(DEVICE_PATH)/configs/usb/android.hardware.usb.gadget-service.qti-j606l.rc:$(TARGET_COPY_OUT_ODM)/etc/init/android.hardware.usb.gadget-service.qti-j606l.rc \
     $(DEVICE_PATH)/rootdir/etc/ueventd.j606l.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc \
     $(DEVICE_PATH)/rootdir/bin/j606l-audio.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-audio.sh \
     $(DEVICE_PATH)/rootdir/bin/j606l-hw.sh:$(TARGET_COPY_OUT_VENDOR)/bin/j606l-hw.sh \
@@ -416,13 +425,11 @@ PRODUCT_SYSTEM_PROPERTIES += \
 PRODUCT_SYSTEM_PROPERTIES += \
     persist.sys.fuse.passthrough.enable=true
 
-# USB gadget: init binds it from persist.sys.usb.config. The framework's
-# UsbDeviceManager, which would otherwise pick the functions, needs
-# /sys/class/android_usb (an Android kernel patch, not in mainline): without
-# this default the tablet does not show up on USB at all. adb asks for authorization (ro.adb.secure=1)
-# unless WITH_ADB_INSECURE=true is in the build environment
-# (vendor/lineage/config/common.mk). Debug mode: see init.j606l.rc
-# (androidboot.j606l.debug, persist.vendor.j606l.debug)
+# adb on by default: AdbService reads persist.sys.usb.config at boot (the
+# gadget itself is set up by the gadget HAL, see init.j606l.usb.rc). adb asks
+# for authorization (ro.adb.secure=1) unless WITH_ADB_INSECURE=true is in the
+# build environment (vendor/lineage/config/common.mk). Debug mode: see
+# init.j606l.rc (androidboot.j606l.debug, persist.vendor.j606l.debug)
 PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
     persist.sys.usb.config=adb
 
