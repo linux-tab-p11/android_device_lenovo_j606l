@@ -59,7 +59,11 @@ BOARD_MKBOOTIMG_ARGS += --dtb_offset $(BOARD_DTB_OFFSET)
 # passthrough rules of the Android kernels that MediaProvider needs; the
 # security modules of the Android kernel, without Yama (debuggerd ptraces
 # crashing processes from a child); GPU preemption on the A610 so the GL
-# composition of SurfaceFlinger does not wait behind every app job
+# composition of SurfaceFlinger does not wait behind every app job;
+# ssbd=force-on keeps the Spectre v4 mitigation always on: with the default
+# policy every kernel entry and exit on the gold cores calls
+# ARCH_WORKAROUND_2 in the firmware (about 13 us), and a syscall took
+# about 27 us instead of 0.25
 BOARD_KERNEL_CMDLINE := \
     console=ttynull \
     fuse.android_passthrough=1 \
@@ -70,7 +74,8 @@ BOARD_KERNEL_CMDLINE := \
     androidboot.hardware=j606l \
     androidboot.fstab_suffix=j606l \
     androidboot.boot_devices=soc@0/4804000.ufshc \
-    firmware_class.path=/vendor/firmware/
+    firmware_class.path=/vendor/firmware/ \
+    ssbd=force-on
 # SELinux enforcing (the policy is in sepolicy/vendor). To change it, boot
 # permissive (androidboot.selinux=permissive, honoured by userdebug builds),
 # collect the denials, update the policy, and only then go back to enforcing
