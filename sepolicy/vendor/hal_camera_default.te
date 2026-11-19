@@ -13,3 +13,6 @@ allow hal_camera_default sysfs_leds:lnk_file r_file_perms;
 # State the IPA keeps between the sessions (LIBCAMERA_IPA_STATE_DIR)
 allow hal_camera_default j606l_camera_data_file:dir rw_dir_perms;
 allow hal_camera_default j606l_camera_data_file:file create_file_perms;
+# Acquire fences of the buffers the composer gave back (preview surface
+# leaving the screen): without it binder fails the capture request
+allow hal_camera_default hal_graphics_composer_default:fd use;
