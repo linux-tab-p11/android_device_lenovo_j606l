@@ -14,7 +14,7 @@ ARMv8.0, so no emulated LSE atomics.
 
 | Path | Content |
 |---|---|
-| `BoardConfig.mk` | ARMv8.0, inline kernel build with the `j606l*.config` fragments, boot header v2 with the DTB, partitions |
+| `BoardConfig.mk` | ARMv8.0, inline kernel build with `j606l_defconfig` (no modules), boot header v2 with the DTB, partitions |
 | `device.mk` | Mesa/freedreno, drm_hwcomposer, minigbm, software KeyMint/Gatekeeper, Wi-Fi, Bluetooth, tqftpserv and rmtfs |
 | `rootdir/` | fstab, init scripts, ueventd, helper scripts |
 | `wifi/hal/` | `libwifi-hal-j606l`: legacy Wi-Fi HAL on nl80211 for ath10k (link layer stats, RSSI monitoring, country code, hotspot alongside Wi-Fi) |

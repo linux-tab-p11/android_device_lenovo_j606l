@@ -18,10 +18,11 @@ TARGET_BOOTLOADER_BOARD_NAME := j606l
 TARGET_NO_BOOTLOADER := true
 
 # Kernel: the quasi-mainline tree shared with Linux (linux-tab-p11/linux-sm6115,
-# branch j606l), configured with its fragments in arch/arm64/configs/
+# branch j606l). j606l_defconfig has every driver built in and no modules;
+# Debian and Nura add j606l-modules.config on top of it (see
+# arch/arm64/configs/j606l-README.txt)
 TARGET_KERNEL_SOURCE := kernel/lenovo/sm6115
-# The same kernel as Debian and Nura (kernel/build-byron.sh in the port notes)
-TARGET_KERNEL_CONFIG := defconfig j606l.config j606l-android.config j606l-lxc.config j606l-features.config j606l-trim.config j606l-pmos.config
+TARGET_KERNEL_CONFIG := j606l_defconfig
 # BTF: resolve_btfids builds its libbpf against libelf and with -Werror,
 # and pahole generates the type information. Take libelf and pahole from
 # the kernel build tools of the tree rather than from the build host, and
@@ -34,8 +35,6 @@ TARGET_KERNEL_ADDITIONAL_FLAGS := \
 TARGET_KERNEL_ARCH := arm64
 TARGET_KERNEL_CLANG_COMPILE := true
 BOARD_KERNEL_IMAGE_NAME := Image.gz
-# Everything is built in: no modules, no vendor_dlkm
-TARGET_KERNEL_NO_MODULES := true
 
 # Boot image: header v2 with the DTB in its own section (accepted by Lenovo's
 # ABL); the stock dtbo partition must be the empty 2-byte image
