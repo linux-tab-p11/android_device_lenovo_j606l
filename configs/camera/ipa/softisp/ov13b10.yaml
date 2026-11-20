@@ -15,7 +15,7 @@ algorithms:
       # phase detection pixels, measured on raw frames (4208x3120)
       period: [ 16, 16 ]
       pixels: [ [ 10, 1 ], [ 10, 5 ], [ 2, 9 ], [ 2, 13 ] ]
-  - Lsc:
+  - LscMesh:
       # stock tables (lsc35_tfe of the Android tuning file), by colour
       # temperature and gain level; extracted with docs/ope-re/lsc_extract.py
       grid: [ 17, 13 ]

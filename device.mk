@@ -130,9 +130,9 @@ PRODUCT_PACKAGES += \
 
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/configs/camera/camera_hal.yaml:$(TARGET_COPY_OUT_VENDOR)/etc/libcamera/camera_hal.yaml \
-    $(DEVICE_PATH)/configs/camera/ipa/soft/ov13b10.yaml:$(TARGET_COPY_OUT_VENDOR)/etc/libcamera/ipa/soft/ov13b10.yaml \
-    $(DEVICE_PATH)/configs/camera/ipa/soft/ov8856.yaml:$(TARGET_COPY_OUT_VENDOR)/etc/libcamera/ipa/soft/ov8856.yaml \
-    $(DEVICE_PATH)/configs/camera/ipa/soft/uncalibrated.yaml:$(TARGET_COPY_OUT_VENDOR)/etc/libcamera/ipa/soft/uncalibrated.yaml \
+    $(DEVICE_PATH)/configs/camera/ipa/softisp/ov13b10.yaml:$(TARGET_COPY_OUT_VENDOR)/etc/libcamera/ipa/softisp/ov13b10.yaml \
+    $(DEVICE_PATH)/configs/camera/ipa/softisp/ov8856.yaml:$(TARGET_COPY_OUT_VENDOR)/etc/libcamera/ipa/softisp/ov8856.yaml \
+    $(DEVICE_PATH)/configs/camera/ipa/softisp/uncalibrated.yaml:$(TARGET_COPY_OUT_VENDOR)/etc/libcamera/ipa/softisp/uncalibrated.yaml \
     frameworks/native/data/etc/android.hardware.camera.flash-autofocus.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.flash-autofocus.xml \
     frameworks/native/data/etc/android.hardware.camera.front.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.front.xml
 

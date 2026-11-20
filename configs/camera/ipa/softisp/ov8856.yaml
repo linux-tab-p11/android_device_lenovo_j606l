@@ -11,7 +11,7 @@ version: 1
 algorithms:
   - BlackLevel:
       blackLevel: 4096
-  - Lsc:
+  - LscMesh:
       # stock tables (lsc35_tfe of the Android tuning file), by colour
       # temperature and gain level; extracted with docs/ope-re/lsc_extract.py
       grid: [ 17, 13 ]
