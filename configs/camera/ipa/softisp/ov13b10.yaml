@@ -1083,6 +1083,10 @@ algorithms:
       # by CamX lux index, computed by the CamX code itself (no ADRC);
       # generated with docs/ope-re/ltm_yaml.py. Tables packed as the
       # hardware takes them (struct camss_params_ltm).
+      # Minimum step between the nine levels of each grid node (10 bits):
+      # over flat areas they bunch together and the hardware turns small
+      # gradients into visible contours.
+      dc_min_step: 64
       regions:
         - lux: [ 1, 160 ]
           flags: 3
