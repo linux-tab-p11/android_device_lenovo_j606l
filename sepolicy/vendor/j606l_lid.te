@@ -1,0 +1,8 @@
+# Keyboard and touchpad of the cover grabbed while the lid is closed
+type j606l_lid, domain;
+type j606l_lid_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(j606l_lid)
+
+# The lid switch and the devices of the cover (EVIOCGRAB), new input devices
+allow j606l_lid input_device:dir { r_dir_perms watch };
+allow j606l_lid input_device:chr_file r_file_perms;

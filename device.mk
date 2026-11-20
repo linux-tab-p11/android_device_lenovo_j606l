@@ -123,6 +123,10 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/configs/keylayout/Vendor_17ef_Product_6103.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/Vendor_17ef_Product_6103.kl
 
+# Keyboard and touchpad of the cover off while it is closed over the screen
+PRODUCT_PACKAGES += \
+    j606l-lid
+
 # Cameras (rear OV13B10, front OV8856 on camss): libcamera with the simple
 # pipeline and the software ISP, its camera3 HAL and our AIDL provider for it
 PRODUCT_PACKAGES += \

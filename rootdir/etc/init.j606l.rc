@@ -198,6 +198,15 @@ service set_bdaddr /vendor/bin/set_bdaddr.sh
     capabilities NET_ADMIN
     oneshot
 
+# Keyboard and touchpad of the cover grabbed while it is closed: closing it
+# presses the touchpad on the screen, and their input wakes Android up
+service j606l_lid /vendor/bin/j606l-lid
+    class main
+    user root
+    group input
+    capabilities
+    task_profiles ServiceCapacityLow
+
 service wpa_supplicant /vendor/bin/hw/wpa_supplicant \
         -Dnl80211 -g@android:wpa_wlan0
     interface aidl android.hardware.wifi.supplicant.ISupplicant/default

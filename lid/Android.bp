@@ -1,0 +1,10 @@
+cc_binary {
+    name: "j606l-lid",
+    srcs: ["j606l-lid.cpp"],
+    vendor: true,
+    shared_libs: [
+        "libbase",
+        "liblog",
+    ],
+    cflags: ["-Wall", "-Werror"],
+}
