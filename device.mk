@@ -235,6 +235,14 @@ PRODUCT_VENDOR_PROPERTIES += \
     ro.hardware.audio.tinyalsa.period_size_step=480 \
     ro.hardware.audio.tinyalsa.input_latency_ms=20
 
+# Outputs: the HAL's 85 ms gave 100 ms mixer bursts and a position advancing in
+# 50 ms steps, and audio that stutters in apps that pace on it (PPSSPP). 20 ms
+# gives 40 ms writes, 20 ms periods and an 80 ms ALSA buffer: 40 ms of margin,
+# about the one that underran under CPU load before the multiplier above. If the
+# speakers crackle under load, raise this first.
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.hardware.audio.tinyalsa.output_latency_ms=20
+
 # Speakers follow the display rotation: see vendor.prop
 PRODUCT_VENDOR_PROPERTIES += \
     ro.audio.monitorRotation=true
