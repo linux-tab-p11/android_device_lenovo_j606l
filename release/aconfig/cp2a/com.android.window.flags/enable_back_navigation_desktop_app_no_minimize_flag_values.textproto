@@ -1,0 +1,11 @@
+# Back on the root activity of a desktop window did something different for
+# every app: with this flag WM Shell intercepts it and ignores it for apps
+# that opt in to OnBackInvokedCallback (Settings), while it minimizes the
+# others (Files). Without it nothing intercepts Back there, and every app
+# finishes its root activity as in tablet mode
+flag_value {
+  package: "com.android.window.flags"
+  name: "enable_back_navigation_desktop_app_no_minimize"
+  state: DISABLED
+  permission: READ_ONLY
+}
