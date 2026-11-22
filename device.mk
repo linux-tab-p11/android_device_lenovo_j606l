@@ -20,6 +20,11 @@ PRODUCT_AAPT_PREF_CONFIG := xhdpi
 # The mainline kernel is newer than any GKI branch the compatibility matrices list
 PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
 
+# SoC for Build.SOC_MANUFACTURER and Build.SOC_MODEL, which apps read
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.soc.manufacturer=QTI \
+    ro.soc.model=SM6115
+
 # Dynamic partitions (our own logical partitions, see fstab.j606l)
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
