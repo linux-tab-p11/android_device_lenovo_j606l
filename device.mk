@@ -458,3 +458,7 @@ PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
 
 # Proprietary firmware (private repository vendor/lenovo/j606l)
 $(call inherit-product-if-exists, vendor/lenovo/j606l/j606l-vendor.mk)
+
+# Linux Container Framework (vendor/linuxcontainer): Linux environments in
+# containers for the apps
+$(call inherit-product-if-exists, vendor/linuxcontainer/linuxcontainer.mk)

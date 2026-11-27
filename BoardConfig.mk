@@ -164,4 +164,7 @@ DEVICE_MANIFEST_FILE := $(DEVICE_PATH)/manifest.xml
 # SELinux (permissive during development, see BOARD_KERNEL_CMDLINE)
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 
+# Linux Container Framework (vendor/linuxcontainer)
+-include vendor/linuxcontainer/BoardConfigLinuxContainer.mk
+
 -include vendor/lenovo/j606l/BoardConfigVendor.mk
