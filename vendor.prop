@@ -10,3 +10,8 @@ ro.hardware.audio.tinyalsa.rotation_controls=Speaker 0 Channel=1,2,2,1;Speaker 1
 # Voice communication from the DBMD8 voice processor (echo cancellation), PCM 1:
 # see the "voip input" mix port of primary_audio_policy_configuration.xml
 ro.vendor.audio.voip_tx_address=CARD_0_DEV_1
+
+# APEXes installed on /data (updates) on loop devices: with FIEMAP, apexd maps
+# them with dm-linear on userdata, which f2fs holds as it is (no metadata
+# encryption below it), and the kernel refuses it (EBUSY)
+apexd.config.use_fiemap=false
