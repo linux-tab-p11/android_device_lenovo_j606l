@@ -462,3 +462,7 @@ $(call inherit-product-if-exists, vendor/lenovo/j606l/j606l-vendor.mk)
 # Linux Container Framework (vendor/linuxcontainer): Linux environments in
 # containers for the apps
 $(call inherit-product-if-exists, vendor/linuxcontainer/linuxcontainer.mk)
+# The keyboard cover has no Meta key: the globe key (layout switch) is Meta
+# for the Linux programs
+PRODUCT_SYSTEM_EXT_PROPERTIES += \
+    ro.linuxcontainer.meta_key=LANGUAGE_SWITCH
