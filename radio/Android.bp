@@ -1,4 +1,28 @@
-// Radio: tools to explore the QMI services of the modem
+// Radio: the HAL on the modem's QMI services, and a tool to explore them
+
+// The defaults install it in /vendor/bin/hw, with the radio AIDL libraries
+cc_binary {
+    name: "android.hardware.radio-service.j606l",
+    defaults: ["android.hardware.radio-minradio@defaults"],
+    init_rc: ["hal/android.hardware.radio-service.j606l.rc"],
+    vintf_fragments: ["hal/android.hardware.radio-service.j606l.xml"],
+    srcs: [
+        "hal/RadioConfig.cpp",
+        "hal/RadioData.cpp",
+        "hal/RadioModem.cpp",
+        "hal/RadioNetwork.cpp",
+        "hal/RadioSim.cpp",
+        "hal/service.cpp",
+        "hal/uim.cpp",
+    ],
+    static_libs: [
+        "android.hardware.radio-library.minradio",
+        "libnetdevice",
+        "libnl++",
+        "libqmi_j606l",
+    ],
+    shared_libs: ["liblog"],
+}
 
 cc_binary {
     name: "qmi-probe",

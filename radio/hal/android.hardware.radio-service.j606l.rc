@@ -1,0 +1,6 @@
+# Radio HAL on the modem's QMI services; creates the rmnet links of the data calls
+service vendor.radio-j606l /vendor/bin/hw/android.hardware.radio-service.j606l
+    class hal
+    user radio
+    group radio inet
+    capabilities NET_ADMIN

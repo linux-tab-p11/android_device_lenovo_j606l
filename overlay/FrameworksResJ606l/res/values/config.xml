@@ -38,6 +38,9 @@
         /sys/class/android_usb to exist (CONFIG_USB_CONFIGFS_ANDROID_CLASS)
     -->
     <bool name="config_enableUdcSysfsUsbStateUpdate">true</bool>
+    <!-- The radio HAL has mobile data only: no calls or SMS -->
+    <bool name="config_voice_capable">false</bool>
+    <bool name="config_sms_capable">false</bool>
     <dimen name="rounded_corner_radius">17px</dimen>
     <dimen name="rounded_corner_radius_top">17px</dimen>
     <dimen name="rounded_corner_radius_bottom">17px</dimen>

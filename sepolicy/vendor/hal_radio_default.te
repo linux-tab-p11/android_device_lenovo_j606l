@@ -1,0 +1,12 @@
+# Radio HAL on the modem's QMI services (QMI over QRTR)
+allow hal_radio_default self:qipcrtr_socket create_socket_perms_no_ioctl;
+
+# The IPA data endpoints of the modem, for the data port, and the MTU of the links
+r_dir_file(hal_radio_default, sysfs_net)
+r_dir_file(hal_radio_default, sysfs_j606l_ipa_modem)
+
+# rmnet links of the data calls, and the interfaces brought up
+allow hal_radio_default self:capability net_admin;
+allow hal_radio_default self:netlink_route_socket { create_socket_perms_no_ioctl nlmsg_write };
+allow hal_radio_default self:udp_socket ioctl;
+allowxperm hal_radio_default self:udp_socket ioctl { SIOCGIFFLAGS SIOCSIFFLAGS SIOCGIFINDEX };

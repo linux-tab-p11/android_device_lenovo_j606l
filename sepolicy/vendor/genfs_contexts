@@ -45,6 +45,7 @@ genfscon sysfs /devices/platform/soc@0/4e00000.usb/wakeup u:object_r:sysfs_wakeu
 # labels only the /sys/class/udc links
 genfscon sysfs /devices/platform/soc@0/4e00000.usb/udc u:object_r:sysfs_udc:s0
 genfscon sysfs /devices/platform/soc@0/5840000.ipa/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/5840000.ipa/modem u:object_r:sysfs_j606l_ipa_modem:s0
 genfscon sysfs /devices/platform/soc@0/6080000.remoteproc/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc@0/a400000.remoteproc/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc@0/b300000.remoteproc/wakeup u:object_r:sysfs_wakeup:s0

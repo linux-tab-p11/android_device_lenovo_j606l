@@ -3,8 +3,11 @@
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base.mk)
 
-# Wi-Fi only for now: the modem (data, SMS, calls) comes later
-$(call inherit-product, vendor/lineage/config/common_full_tablet_wifionly.mk)
+# Telephony, without rild: the radio HAL is ours (device.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/telephony_system.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/telephony_system_ext.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/telephony_product.mk)
+$(call inherit-product, vendor/lineage/config/common_full_tablet.mk)
 
 $(call inherit-product, device/lenovo/j606l/device.mk)
 

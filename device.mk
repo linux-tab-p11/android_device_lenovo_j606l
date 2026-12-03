@@ -117,8 +117,21 @@ PRODUCT_PACKAGES += \
 # GNSS: the modem's location engine through QMI LOC
 PRODUCT_PACKAGES += \
     android.hardware.gnss-service.j606l \
-    loc-probe \
+    loc-probe
+
+# Radio: mobile data through the modem's QMI services (no SMS or calls yet)
+PRODUCT_PACKAGES += \
+    android.hardware.radio-service.j606l \
     qmi-probe
+
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.telephony.data.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.data.xml
+
+# LTE, WCDMA and GSM (NETWORK_MODE_LTE_GSM_WCDMA); the tablet starts without a SIM too
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.telephony.default_network=9
+PRODUCT_PRODUCT_PROPERTIES += \
+    keyguard.no_require_sim=true
 
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.location.gps.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.location.gps.xml \
