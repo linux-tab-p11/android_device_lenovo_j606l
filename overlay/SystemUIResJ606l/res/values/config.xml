@@ -2,14 +2,21 @@
 <resources>
     <!--
         Default Quick Settings tiles, as in SystemUI without the wallet one:
-        the tablet has no NFC, so there are no contactless payments. They apply
-        to new users only: an existing user keeps the list in
-        Settings.Secure sysui_qs_tiles
+        the tablet has no NFC, so there are no contactless payments. Mobile
+        data follows Wi-Fi, and cast is a small tile. They apply to new users
+        only: an existing user keeps the list in Settings.Secure sysui_qs_tiles
+        and the large tiles in the preferences of SystemUI
     -->
     <string name="quick_settings_tiles_default" translatable="false">
         internet,bt,dnd,cast,flashlight,airplane,rotation,alarm,controls,screenrecord,battery
     </string>
     <string name="quick_settings_tiles_default_split" translatable="false">
-        wifi,bt,cell,cast,dnd,airplane,rotation,flashlight,battery,alarm,controls,screenrecord
+        wifi,cell,bt,cast,dnd,airplane,rotation,flashlight,battery,alarm,controls,screenrecord
     </string>
+    <string-array name="quick_settings_large_tiles_default_split" translatable="false">
+        <item>wifi</item>
+        <item>cell</item>
+        <item>bt</item>
+        <item>dnd</item>
+    </string-array>
 </resources>
