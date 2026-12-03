@@ -4,7 +4,10 @@ cc_binary {
     name: "qmi-probe",
     vendor: true,
     srcs: ["tools/qmi_probe.cpp"],
-    static_libs: ["libqmi_client_j606l", "libqmi_loc_j606l"],
-    shared_libs: ["liblog"],
+    static_libs: ["libqmi_j606l"],
+    shared_libs: [
+        "libbase",
+        "liblog",
+    ],
     cflags: ["-Wall", "-Werror"],
 }

@@ -17,7 +17,8 @@
 #include <map>
 #include <mutex>
 #include <thread>
-#include <vector>
+
+#include <android-base/unique_fd.h>
 
 #include "tlvs.h"
 
@@ -25,7 +26,7 @@ namespace qmi {
 
 class Client {
   public:
-    using IndicationHandler = std::function<void(uint16_t msg_id, const Tlvs& tlvs)>;
+    using IndicationHandler = std::function<void(uint16_t message, const Tlvs& tlvs)>;
 
     Client() = default;
     ~Client();
@@ -35,34 +36,34 @@ class Client {
     /* Find the service (any instance) and start receiving; waits up to timeout */
     bool open(uint32_t service, std::chrono::milliseconds timeout);
     void close();
-    bool is_open() const { return fd_ >= 0; }
+    bool is_open() const { return socket_ >= 0; }
 
     /* Indications are delivered on the receiving thread */
-    void set_indication_handler(IndicationHandler h);
+    void set_indication_handler(IndicationHandler handler);
     /* Called on the receiving thread when the service goes away */
-    void set_lost_handler(std::function<void()> h);
+    void set_lost_handler(std::function<void()> handler);
 
     /*
      * Send a request and wait for its response. Returns false on transport
      * errors or timeout; qmi_error is 0 on success, else the QMI error.
      */
-    bool request(uint16_t msg_id, const Tlvs& req, Tlvs* resp, int* qmi_error,
+    bool request(uint16_t message, const Tlvs& request, Tlvs* response, int* qmi_error,
                  std::chrono::milliseconds timeout = std::chrono::milliseconds(3000));
 
     uint32_t node() const { return node_; }
     uint32_t port() const { return port_; }
 
   private:
-    void rx_loop();
+    void receive();
 
-    int fd_ = -1;
-    int wake_[2] = {-1, -1};
+    android::base::unique_fd socket_;
+    android::base::unique_fd wake_read_, wake_write_;  // a pipe that stops the receiving thread
     uint32_t service_ = 0, node_ = 0, port_ = 0;
-    std::thread rx_;
-    std::mutex mu_;
-    std::condition_variable cv_;
-    uint16_t txn_ = 1;
-    std::map<uint16_t, Tlvs> responses_;
+    std::thread receiver_;
+    std::mutex mutex_;
+    std::condition_variable response_arrived_;
+    uint16_t transaction_ = 1;
+    std::map<uint16_t, Tlvs> responses_;  // by transaction
     IndicationHandler indication_;
     std::function<void()> lost_;
 };

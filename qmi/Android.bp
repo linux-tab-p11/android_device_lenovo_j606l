@@ -1,0 +1,18 @@
+// QMI over QRTR: the TLV codec and the client, shared by the GNSS and radio HALs
+
+cc_library_static {
+    name: "libqmi_j606l",
+    vendor: true,
+    host_supported: true,
+    srcs: ["tlvs.cpp"],
+    shared_libs: ["libbase"],
+    export_shared_lib_headers: ["libbase"],
+    target: {
+        android: {
+            srcs: ["qmi_client.cpp"],
+            shared_libs: ["liblog"],
+        },
+    },
+    export_include_dirs: ["."],
+    cflags: ["-Wall", "-Werror"],
+}
