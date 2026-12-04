@@ -1,8 +1,11 @@
 /*
  * qmi-probe: lists the QMI services on QRTR, or sends one request.
  *   qmi-probe list
- *   qmi-probe <service> <msg hex> [<tlv hex>:<value hex> ...]
- * Prints the response TLVs and the indications of the next 2 seconds.
+ *   qmi-probe [-w <seconds>] <service> <msg hex> [<tlv hex>:<value hex> ...] [+ <msg hex> ...]
+ * Sends the requests in order from one client, since some settings (a bound
+ * subscription, registered indications) hold for the client that made them.
+ * Prints the response TLVs and the indications of the next 2 seconds, or of
+ * the given time (to watch the indications that a request registers for).
  */
 #include <linux/qrtr.h>
 #include <poll.h>
@@ -64,19 +67,19 @@ static std::vector<uint8_t> unhex(const char* s) {
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IOLBF, 0);
     if (argc > 1 && !strcmp(argv[1], "list")) return list_services();
+    int wait = 2;
+    if (argc > 2 && !strcmp(argv[1], "-w")) {
+        wait = atoi(argv[2]);
+        argc -= 2;
+        argv += 2;
+    }
     if (argc < 3) {
-        fprintf(stderr, "usage: qmi-probe list | <service> <msg hex> [tlv:hex ...]\n");
+        fprintf(stderr,
+                "usage: qmi-probe list | [-w <seconds>] <service> <msg hex> [tlv:hex ...] "
+                "[+ <msg hex> ...]\n");
         return 2;
     }
     uint32_t service = strtoul(argv[1], nullptr, 0);
-    uint16_t msg = uint16_t(strtoul(argv[2], nullptr, 16));
-    qmi::Tlvs req;
-    for (int i = 3; i < argc; i++) {
-        const char* colon = strchr(argv[i], ':');
-        if (!colon) return 2;
-        std::vector<uint8_t> v = unhex(colon + 1);
-        req.put(uint8_t(strtoul(argv[i], nullptr, 16)), v.data(), v.size());
-    }
     qmi::Client c;
     if (!c.open(service, std::chrono::seconds(3))) {
         printf("service %u not found\n", service);
@@ -85,10 +88,20 @@ int main(int argc, char** argv) {
     c.set_indication_handler([](uint16_t m, const qmi::Tlvs& t) {
         printf("IND 0x%04x [%s]\n", m, t.dump().c_str());
     });
-    qmi::Tlvs r;
-    int err = 0;
-    bool ok = c.request(msg, req, &r, &err);
-    printf("RESP 0x%04x %s err=%d [%s]\n", msg, ok ? "ok" : "timeout", err, r.dump().c_str());
-    std::this_thread::sleep_for(std::chrono::seconds(2));
+    for (int i = 2; i < argc; i++) {
+        uint16_t msg = uint16_t(strtoul(argv[i], nullptr, 16));
+        qmi::Tlvs req;
+        for (i++; i < argc && strcmp(argv[i], "+"); i++) {
+            const char* colon = strchr(argv[i], ':');
+            if (!colon) return 2;
+            std::vector<uint8_t> v = unhex(colon + 1);
+            req.put(uint8_t(strtoul(argv[i], nullptr, 16)), v.data(), v.size());
+        }
+        qmi::Tlvs r;
+        int err = 0;
+        bool ok = c.request(msg, req, &r, &err);
+        printf("RESP 0x%04x %s err=%d [%s]\n", msg, ok ? "ok" : "timeout", err, r.dump().c_str());
+    }
+    std::this_thread::sleep_for(std::chrono::seconds(wait));
     return 0;
 }
