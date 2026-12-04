@@ -119,13 +119,15 @@ PRODUCT_PACKAGES += \
     android.hardware.gnss-service.j606l \
     loc-probe
 
-# Radio: mobile data through the modem's QMI services (no SMS or calls yet)
+# Radio: mobile data and SMS through the modem's QMI services (no calls: the
+# modem firmware of the tablet has voice turned off)
 PRODUCT_PACKAGES += \
     android.hardware.radio-service.j606l \
     qmi-probe
 
 PRODUCT_COPY_FILES += \
-    frameworks/native/data/etc/android.hardware.telephony.data.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.data.xml
+    frameworks/native/data/etc/android.hardware.telephony.data.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.data.xml \
+    frameworks/native/data/etc/android.hardware.telephony.messaging.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.messaging.xml
 
 # LTE, WCDMA and GSM (NETWORK_MODE_LTE_GSM_WCDMA); the tablet starts without a SIM too
 PRODUCT_VENDOR_PROPERTIES += \

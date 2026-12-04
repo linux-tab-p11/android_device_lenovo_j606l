@@ -9,6 +9,7 @@ cc_binary {
     srcs: [
         "hal/RadioConfig.cpp",
         "hal/RadioData.cpp",
+        "hal/RadioMessaging.cpp",
         "hal/RadioModem.cpp",
         "hal/RadioNetwork.cpp",
         "hal/RadioSim.cpp",
@@ -21,7 +22,10 @@ cc_binary {
         "libnl++",
         "libqmi_j606l",
     ],
-    shared_libs: ["liblog"],
+    shared_libs: [
+        "android.hardware.radio.messaging-V4-ndk",
+        "liblog",
+    ],
 }
 
 cc_binary {

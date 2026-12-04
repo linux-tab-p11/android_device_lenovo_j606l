@@ -1,6 +1,7 @@
 /*
  * Radio HAL of the TB-J606L: the modem through QMI over QRTR, on libminradio.
- * Data only for now: config, modem, SIM, network and data on slot1.
+ * Config, and on slot1 data, messaging, modem, network and SIM. No calls: the
+ * modem firmware of the tablet has voice turned off.
  */
 #include <android-base/logging.h>
 #include <android/binder_manager.h>
@@ -11,6 +12,7 @@
 
 #include "RadioConfig.h"
 #include "RadioData.h"
+#include "RadioMessaging.h"
 #include "RadioModem.h"
 #include "RadioNetwork.h"
 #include "RadioSim.h"
@@ -59,6 +61,7 @@ int main() {
     publish(ndk::SharedRefBase::make<j606l::RadioConfig>(),
             j606l::RadioConfig::descriptor + "/default"s);
     publishSlot<j606l::RadioData>(slot1);
+    publishSlot<j606l::RadioMessaging>(slot1);
     publishSlot<j606l::RadioModem>(slot1);
     publishSlot<j606l::RadioNetwork>(slot1);
     publishSlot<j606l::RadioSim>(slot1);
