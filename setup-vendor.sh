@@ -2,7 +2,7 @@
 # setup-vendor.sh NONFREE LINUXFW [OUT]: fills vendor/lenovo/j606l with the
 # firmware the device needs.
 #   NONFREE  the lenovo_p11_nonfree package extracted from your own tablet
-#            (Lenovo/Qualcomm firmware, not redistributable)
+#            (Lenovo and Qualcomm firmware, redistributed unmodified)
 #   LINUXFW  a linux-firmware tree (uncompressed) for the WCN3990 Wi-Fi and
 #            Bluetooth firmware
 #   OUT      default ../../../vendor/lenovo/j606l (next to this device tree)

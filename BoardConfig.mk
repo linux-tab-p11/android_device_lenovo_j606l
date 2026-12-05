@@ -1,7 +1,4 @@
 # Lenovo Tab P11 LTE (TB-J606L) on the mainline kernel
-#
-# First draft, not built yet: the kernel and DTB variables in particular are
-# to be checked against vendor/lineage/build/tasks/kernel.mk of lineage-24.0.
 
 DEVICE_PATH := device/lenovo/j606l
 
@@ -36,8 +33,9 @@ TARGET_KERNEL_ARCH := arm64
 TARGET_KERNEL_CLANG_COMPILE := true
 BOARD_KERNEL_IMAGE_NAME := Image.gz
 
-# Boot image: header v2 with the DTB in its own section (accepted by Lenovo's
-# ABL); the stock dtbo partition must be the empty 2-byte image
+# Boot image: header v2 with the DTB in its own section. Lenovo's ABL boots it
+# as it is only when it finds no valid dtbo: the start of the dtbo partition
+# is overwritten with two zero bytes (see the README)
 BOARD_BOOT_HEADER_VERSION := 2
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 TARGET_KERNEL_DTB := qcom/sm6115-lenovo-j606l.dtb
@@ -80,13 +78,14 @@ BOARD_KERNEL_CMDLINE := \
 # permissive (androidboot.selinux=permissive, honoured by userdebug builds),
 # collect the denials, update the policy, and only then go back to enforcing
 
-# Partitions: installed on slot B (boot_b, system_b and vendor_b in super,
-# userdata, metadata; see fstab.j606l and the README). No A/B updates.
+# Partitions: boot, recovery and dtbo of a slot, system and vendor of that slot
+# in super, userdata and metadata (see fstab.j606l and the README). No A/B
+# updates yet.
 AB_OTA_UPDATER := false
 BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
 
-# Recovery of our own in recovery_b (LineageOS recovery and fastbootd on the
-# same kernel), in place of the stock one. Pixel format and rotation come from
+# LineageOS recovery and fastbootd, on the same kernel, in place of the stock
+# recovery. Pixel format and rotation come from
 # the minui properties of the off-mode charger (device.mk), which recovery
 # reads too: the touch has to follow the same quarter turn
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 100663296
@@ -161,7 +160,7 @@ TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
 # VINTF
 DEVICE_MANIFEST_FILE := $(DEVICE_PATH)/manifest.xml
 
-# SELinux (permissive during development, see BOARD_KERNEL_CMDLINE)
+# SELinux (enforcing, see BOARD_KERNEL_CMDLINE)
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 
 # Linux Container Framework (vendor/linuxcontainer)
