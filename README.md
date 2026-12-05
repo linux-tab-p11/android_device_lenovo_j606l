@@ -92,23 +92,22 @@ LineageOS goes into the A/B slot that is **not** active, so the stock system
 stays on the other slot until the installation is complete. What you need:
 
 - an unlocked bootloader (`fastboot flashing unlock`, which wipes the tablet);
-- `boot.img`, `recovery.img`, `system.img` and `vendor.img` (from a release, or
-  from `out/target/product/j606l/`);
-- `dtbo-empty.img`, two zero bytes;
-- `vbmeta.img`, the stock one from Lenovo's firmware package.
+- `boot.img`, `recovery.img`, `dtbo.img`, `vbmeta.img`, `system.img` and
+  `vendor.img`, from a release or from `out/target/product/j606l/`.
 
-### Why the dtbo and vbmeta
+### Verified boot and the dtbo
+
+The build signs its images with Android Verified Boot: `vbmeta.img` holds the
+hashes of `boot` and `dtbo` and the hashtrees of `system` and `vendor`, which
+dm-verity checks as they are read, and chains to `recovery`, which carries
+its own signature. With the bootloader unlocked, ABL accepts any key and shows
+the orange warning at boot.
 
 The bootloader (ABL) applies the overlays of the `dtbo` partition to the
 device tree of the boot image. Lenovo's overlays are written for the device
-tree of the 4.19 kernel and do not apply to the mainline one: the tablet stops
-at the logo. Writing two zero bytes over the start of `dtbo` breaks its header,
-and ABL then boots the device tree of `boot.img` as it is. The rest of the
-partition stays as it was.
-
-`vbmeta` describes the stock images: the build does not use Android Verified
-Boot yet, so the `vbmeta` of the slot is written with verification turned
-off.
+tree of the 4.19 kernel and do not apply to the mainline one: the tablet would
+stop at the logo. Our `dtbo.img` has no valid header, only zeros and its
+signature, so ABL boots the device tree of `boot.img` as it is.
 
 ### Steps
 
@@ -122,8 +121,8 @@ In the commands below, `T` is the **other** slot: `b` if the answer is `a`,
 `a` if it is `b`.
 
 ```
-fastboot flash dtbo_T dtbo-empty.img
-fastboot --disable-verity --disable-verification flash vbmeta_T vbmeta.img
+fastboot flash dtbo_T dtbo.img
+fastboot flash vbmeta_T vbmeta.img
 fastboot flash boot_T boot.img
 fastboot flash recovery_T recovery.img
 fastboot set_active T
@@ -166,6 +165,7 @@ it would format `userdata` and `metadata`.
 ## Updates
 
 There are no over-the-air updates yet: `AB_OTA_UPDATER` is off and the build
-makes no update package. To update, flash the new `boot.img`, `system.img` and
-`vendor.img` of the same slot as above, without erasing `metadata` and
-`userdata`.
+makes no update package. To update, flash all the images of the same build on
+the same slot as above, without erasing `metadata` and `userdata`: `vbmeta`
+describes the other images exactly, and dm-verity reboots the tablet if
+`system` or `vendor` do not match it.

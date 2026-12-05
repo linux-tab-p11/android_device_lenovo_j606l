@@ -34,8 +34,11 @@ TARGET_KERNEL_CLANG_COMPILE := true
 BOARD_KERNEL_IMAGE_NAME := Image.gz
 
 # Boot image: header v2 with the DTB in its own section. Lenovo's ABL boots it
-# as it is only when it finds no valid dtbo: the start of the dtbo partition
-# is overwritten with two zero bytes (see the README)
+# as it is only when it finds no valid dtbo: the dtbo image is a page of zeros,
+# so the overlays of the stock dtbo, written for the 4.19 device tree, are
+# never applied
+BOARD_PREBUILT_DTBOIMAGE := $(DEVICE_PATH)/dtbo-empty.img
+BOARD_DTBOIMG_PARTITION_SIZE := 25165824
 BOARD_BOOT_HEADER_VERSION := 2
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 TARGET_KERNEL_DTB := qcom/sm6115-lenovo-j606l.dtb
@@ -91,6 +94,30 @@ BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 100663296
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.j606l
 TARGET_RECOVERY_DEFAULT_TOUCH_ROTATION := ROTATION_LEFT
+
+# Verified boot: vbmeta holds the hashes of boot and dtbo and the hashtrees of
+# system and vendor (dm-verity), and chains to recovery, which carries its own
+# signature: U-Boot, in the recovery partition of the other slot when Linux is
+# installed too, can then be signed with the same key and pass verification.
+# Builds of others are signed with the AVB test key
+BOARD_AVB_ENABLE := true
+ifneq ($(wildcard vendor/lineage-priv/keys/avb.pem),)
+BOARD_AVB_KEY_PATH := vendor/lineage-priv/keys/avb.pem
+BOARD_AVB_ALGORITHM := SHA256_RSA4096
+BOARD_AVB_RECOVERY_KEY_PATH := vendor/lineage-priv/keys/avb.pem
+else
+BOARD_AVB_RECOVERY_KEY_PATH := external/avb/test/data/testkey_rsa4096.pem
+endif
+BOARD_AVB_RECOVERY_ALGORITHM := SHA256_RSA4096
+BOARD_AVB_RECOVERY_ROLLBACK_INDEX := 0
+BOARD_AVB_RECOVERY_ROLLBACK_INDEX_LOCATION := 1
+# The build chains recovery only on A/B devices, and this one still builds as
+# non-A/B (no OTA): add the chain descriptor here. "=" so that the key directory,
+# defined by the build after this file, is expanded in the vbmeta rule
+BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS = \
+    --chain_partition recovery:$(BOARD_AVB_RECOVERY_ROLLBACK_INDEX_LOCATION):$(AVB_CHAIN_KEY_DIR)/recovery.avbpubkey
+BOARD_AVB_SYSTEM_ADD_HASHTREE_FOOTER_ARGS += --hash_algorithm sha256
+BOARD_AVB_VENDOR_ADD_HASHTREE_FOOTER_ARGS += --hash_algorithm sha256
 
 BOARD_SUPER_PARTITION_SIZE := 12884901888
 BOARD_SUPER_PARTITION_GROUPS := j606l_dynamic_partitions
