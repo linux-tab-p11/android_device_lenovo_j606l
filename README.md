@@ -26,7 +26,8 @@ Works:
 | USB | device and host, Type-C roles, USB tethering |
 | Battery | charging, charge limit (LineageOS charging control) |
 | Storage | `/data` with file-based encryption, in the inline crypto engine of the UFS |
-| Recovery | LineageOS recovery with fastbootd, on the same kernel |
+| Recovery | LineageOS recovery with fastbootd, on the same kernel, started from a U-Boot menu |
+| Updates | A/B updates, with U-Boot, through `adb sideload` |
 | Linux containers | the [Linux Container Framework](https://github.com/linuxcontainer-android/android_vendor_linuxcontainer) |
 
 Does not work, or is not there:
@@ -35,14 +36,15 @@ Does not work, or is not there:
 - KeyMint and Gatekeeper are software implementations: the mainline kernel does
   not talk to the keymaster TA of the TrustZone.
 - No metadata encryption (`dm-default-key` is not in the mainline kernel).
-- Over-the-air updates (see [Updates](#updates)).
+- The Updater app has no update server: updates go through `adb sideload`
+  (see [Updates](#updates)).
 - The POGO dock has not been tested.
 
 ## Layout
 
 | Path | Content |
 |---|---|
-| `BoardConfig.mk` | ARMv8.0, inline kernel build with `j606l_defconfig` (no modules), boot header v2 with the DTB, partitions |
+| `BoardConfig.mk` | ARMv8.0, inline kernel build with `j606l_defconfig` (no modules), boot header v2 with the DTB, A/B partitions, verified boot |
 | `device.mk` | packages, HALs, permissions, properties |
 | `rootdir/` | fstab, init scripts, ueventd |
 | `sepolicy/vendor/` | labels and domains of the services of this tree (SELinux enforcing) |
@@ -56,10 +58,10 @@ Does not work, or is not there:
 | `wifi/hal/` | legacy Wi-Fi HAL on nl80211 for ath10k |
 | `usb/` | USB HAL (Type-C roles) |
 | `bdaddr/` | sets the factory Bluetooth address from `persist` |
-| `bootctrl/` | marks the slot as booted successfully |
 | `lid/` | the lid (hall) sensor and the cover state |
 | `dumpstate/`, `powerstats/`, `vibrator/` | the HALs of the same name |
 | `idc/`, `configs/` | input, audio, media, display, Wi-Fi and sensor configuration |
+| `uboot/` | builds U-Boot (`bootable/u-boot`) into `recovery.img` |
 | `setup-vendor.sh` | fills `vendor/lenovo/j606l` from the firmware of the tablet |
 
 ## Building
@@ -72,12 +74,25 @@ curl -o .repo/local_manifests/j606l.xml \
 repo sync -c -j8
 source build/envsetup.sh
 breakfast j606l
-MESA3D_TOOLS_PATH=<dir> m bootimage recoveryimage systemimage vendorimage
+MESA3D_TOOLS_PATH=<dir> m bacon
 ```
+
+`m bacon` makes the images in `out/target/product/j606l/` and the update
+package `lineage-24.0-<date>-UNOFFICIAL-j606l.zip` next to them.
 
 Mesa is built with meson inside the Android build: the build host needs
 meson >= 1.4, ninja, bison, flex and glslangValidator >= 12.2, either
 installed or in the directory given as `MESA3D_TOOLS_PATH`.
+
+`vendor/lenovo/j606l` comes from `setup-vendor.sh`:
+
+```
+device/lenovo/j606l/setup-vendor.sh NONFREE LINUXFW
+```
+
+- `NONFREE`: the `lenovo_p11_nonfree` package extracted from your own tablet
+  (the firmware of the DSPs, the GPU and the cameras);
+- `LINUXFW`: a linux-firmware tree, for the Wi-Fi and Bluetooth firmware.
 
 Sign your builds with your own keys, as described in the LineageOS
 documentation ("Signing builds"): the APEX and the Terminal app of the Linux
@@ -95,11 +110,15 @@ stays on the other slot until the installation is complete. What you need:
 - `boot.img`, `recovery.img`, `dtbo.img`, `vbmeta.img`, `system.img` and
   `vendor.img`, from a release or from `out/target/product/j606l/`.
 
+`boot.img` holds the kernel and the LineageOS recovery: ABL boots it as
+Android. `recovery.img` is U-Boot, which ABL starts for the recovery (see
+[U-Boot](#u-boot)).
+
 ### Verified boot and the dtbo
 
 The build signs its images with Android Verified Boot: `vbmeta.img` holds the
 hashes of `boot` and `dtbo` and the hashtrees of `system` and `vendor`, which
-dm-verity checks as they are read, and chains to `recovery`, which carries
+dm-verity checks as they are read, and chains to `recovery`, where U-Boot carries
 its own signature. With the bootloader unlocked, ABL accepts any key and shows
 the orange warning at boot.
 
@@ -129,7 +148,8 @@ fastboot set_active T
 fastboot reboot fastboot
 ```
 
-The tablet starts the LineageOS recovery in fastbootd. `system` and `vendor`
+`set_active` also makes the XBL of slot `T` the one the tablet boots. The
+tablet starts U-Boot, and U-Boot the LineageOS recovery in fastbootd. `system` and `vendor`
 are logical partitions in `super`: fastbootd writes those of the active slot,
 which is now `T`.
 
@@ -146,6 +166,11 @@ If fastbootd reports that `super` has no room, delete the other logical
 partitions of slot `T` that the stock firmware left (`fastboot getvar all`
 lists them, for example `product_T`) and flash again.
 
+The firmware partitions of Lenovo (XBL, ABL, TrustZone, the modem and the
+others) stay as they are in both slots: neither the installation nor the
+updates write them. To update them, flash Lenovo's factory firmware before
+installing.
+
 `metadata` and `userdata` are formatted at the first boot, which takes a little
 longer than the next ones.
 
@@ -154,8 +179,9 @@ longer than the next ones.
 The bootloader resets the A/B state of a slot (seven retries, not marked
 successful) whenever its `boot` partition is flashed, and switches to the
 other slot when the retries run out. The boot control HAL keeps that state in
-the GPT attributes, as the stock one does: vold checkpoints the first boot
-and marks the slot successful when it commits it. If the tablet ever falls
+the GPT attributes, as the stock one does, and moves the boot LUN of the UFS
+to the XBL of the slot it activates. update_verifier and the checkpoint of
+vold mark the slot successful once it has booted. If the tablet ever falls
 back to the other slot, catch it in the bootloader and run
 `fastboot set_active T`.
 
@@ -164,8 +190,55 @@ it would format `userdata` and `metadata`.
 
 ## Updates
 
-There are no over-the-air updates yet: `AB_OTA_UPDATER` is off and the build
-makes no update package. To update, flash all the images of the same build on
-the same slot as above, without erasing `metadata` and `userdata`: `vbmeta`
-describes the other images exactly, and dm-verity reboots the tablet if
-`system` or `vendor` do not match it.
+Updates are A/B: the update package is written to the slot that is not
+active, which becomes the active one at the next boot; the running slot
+stays as it was until then. The package holds every image of the build,
+U-Boot too, and leaves the Lenovo firmware partitions alone.
+
+```
+adb reboot sideload
+adb sideload lineage-24.0-<date>-UNOFFICIAL-j606l.zip
+```
+
+The recovery reports "Install completed with status 0"; then reboot. If the
+new slot does not boot, the bootloader goes back to the other one when its
+retries run out.
+
+The update makes the logical partitions of its slot in `super` again, in the
+group of the build. If it fails at once with an error on `super`, the slot
+still has partitions that fastbootd made outside that group: delete them in
+fastbootd (`fastboot delete-logical-partition system_T`, `vendor_T`) and
+sideload again.
+
+## U-Boot
+
+ABL starts U-Boot from the `recovery` partition of the active slot when the
+tablet reboots into the recovery (`adb reboot recovery`, the recovery entry
+of the restart menu). A request of Android to the recovery (an update by
+sideload, fastbootd, a factory reset) goes straight to the LineageOS
+recovery; otherwise U-Boot clears the request, so that the next boot is
+Android again, and shows a menu: volume keys or arrow keys move, power or
+Enter select.
+
+- LineageOS recovery (the default, after 5 seconds)
+- reboot to Android, or to the bootloader (fastboot)
+- the microSD card as USB mass storage
+- a serial console over USB
+- power off
+
+Settings go in `/metadata/u-boot/env.txt`, lines `name=value` that U-Boot
+imports at start. The file is outside verified boot, so changing it never
+breaks a signature. It can add menu entries from `bootmenu_6` on, for
+example Debian on the microSD card (the first bootable system U-Boot finds
+there), as the default entry after 3 seconds:
+
+```
+bootmenu_6=Debian (microSD)=bootflow scan -b mmc; pause
+bootmenu_default=6
+menu_timeout=3
+```
+
+With the bootloader locked only `menu_timeout` (seconds before the default
+entry) and `bootmenu_default` (the entry, from 0) count. The file can be
+written from a root shell (`adb root`, then `adb push env.txt
+/metadata/u-boot/env.txt`).
