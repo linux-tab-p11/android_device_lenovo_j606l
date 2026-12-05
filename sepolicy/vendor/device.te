@@ -7,6 +7,8 @@ type modem_efs_block_device, dev_type;
 
 # Whole UFS LUNs holding the A/B partitions (GPT attributes of the slots)
 type ab_gpt_block_device, dev_type;
+# UFS query requests (the boot LUN, written by the boot control HAL)
+type ufs_bsg_device, dev_type;
 
 # CPU latency requests (PM QoS), held by the power HAL during interaction
 type cpu_dma_latency_device, dev_type;

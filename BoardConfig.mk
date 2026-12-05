@@ -64,8 +64,13 @@ BOARD_MKBOOTIMG_ARGS += --dtb_offset $(BOARD_DTB_OFFSET)
 # ssbd=force-on keeps the Spectre v4 mitigation always on: with the default
 # policy every kernel entry and exit on the gold cores calls
 # ARCH_WORKAROUND_2 in the firmware (about 13 us), and a syscall took
-# about 27 us instead of 0.25
+# about 27 us instead of 0.25.
+# androidboot.force_normal_boot=1 starts Android rather than the recovery
+# that shares the boot image: ABL boots the image as it is, and U-Boot turns
+# the 1 into 0 for the recovery. It has to stay the first argument, where
+# U-Boot looks for it (board/qualcomm/lenovo-j606l.env)
 BOARD_KERNEL_CMDLINE := \
+    androidboot.force_normal_boot=1 \
     console=ttynull \
     fuse.android_passthrough=1 \
     lsm=landlock,lockdown,loadpin,safesetid,selinux,bpf \
@@ -81,25 +86,27 @@ BOARD_KERNEL_CMDLINE := \
 # permissive (androidboot.selinux=permissive, honoured by userdebug builds),
 # collect the denials, update the policy, and only then go back to enforcing
 
-# Partitions: boot, recovery and dtbo of a slot, system and vendor of that slot
-# in super, userdata and metadata (see fstab.j606l and the README). No A/B
-# updates yet.
-AB_OTA_UPDATER := false
+# A/B updates: the update is written to the other slot, which becomes the
+# active one. recovery holds U-Boot (uboot/Android.mk), and the update brings
+# the U-Boot of its build too
+AB_OTA_UPDATER := true
+AB_OTA_PARTITIONS := boot dtbo vbmeta recovery system vendor
 BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
-
-# LineageOS recovery and fastbootd, on the same kernel, in place of the stock
-# recovery. Pixel format and rotation come from
-# the minui properties of the off-mode charger (device.mk), which recovery
-# reads too: the touch has to follow the same quarter turn
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 100663296
+
+# LineageOS recovery and fastbootd, on the same kernel, in the boot image
+# (started by U-Boot). Pixel format and rotation come from the minui
+# properties of the off-mode charger (device.mk), which recovery reads too:
+# the touch has to follow the same quarter turn
+BOARD_USES_RECOVERY_AS_BOOT := true
+# The ramdisk, the recovery's, in xz: 9 MB instead of the 16 of gzip
+BOARD_RAMDISK_USE_XZ := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.j606l
 TARGET_RECOVERY_DEFAULT_TOUCH_ROTATION := ROTATION_LEFT
 
 # Verified boot: vbmeta holds the hashes of boot and dtbo and the hashtrees of
-# system and vendor (dm-verity), and chains to recovery, which carries its own
-# signature: U-Boot, in the recovery partition of the other slot when Linux is
-# installed too, can then be signed with the same key and pass verification.
-# Builds of others are signed with the AVB test key
+# system and vendor (dm-verity), and chains to recovery, where U-Boot carries
+# its own signature. Builds of others are signed with the AVB test key
 BOARD_AVB_ENABLE := true
 ifneq ($(wildcard vendor/lineage-priv/keys/avb.pem),)
 BOARD_AVB_KEY_PATH := vendor/lineage-priv/keys/avb.pem
@@ -111,11 +118,15 @@ endif
 BOARD_AVB_RECOVERY_ALGORITHM := SHA256_RSA4096
 BOARD_AVB_RECOVERY_ROLLBACK_INDEX := 0
 BOARD_AVB_RECOVERY_ROLLBACK_INDEX_LOCATION := 1
-# The build chains recovery only on A/B devices, and this one still builds as
-# non-A/B (no OTA): add the chain descriptor here. "=" so that the key directory,
-# defined by the build after this file, is expanded in the vbmeta rule
+# The build chains recovery only when it builds the recovery image, and here
+# that image is U-Boot, built by uboot/Android.mk with this public key next
+# to it: add the chain descriptor here, for the vbmeta of the build and for
+# the one that releasetools makes again from the target files. "=" so that
+# the output directory, defined by the build after this file, is expanded
+# in the rules
+J606L_RECOVERY_AVB_PUBKEY = $(TARGET_OUT_INTERMEDIATES)/UBOOT_OBJ/recovery.avbpubkey
 BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS = \
-    --chain_partition recovery:$(BOARD_AVB_RECOVERY_ROLLBACK_INDEX_LOCATION):$(AVB_CHAIN_KEY_DIR)/recovery.avbpubkey
+    --chain_partition recovery:$(BOARD_AVB_RECOVERY_ROLLBACK_INDEX_LOCATION):$(J606L_RECOVERY_AVB_PUBKEY)
 BOARD_AVB_SYSTEM_ADD_HASHTREE_FOOTER_ARGS += --hash_algorithm sha256
 BOARD_AVB_VENDOR_ADD_HASHTREE_FOOTER_ARGS += --hash_algorithm sha256
 

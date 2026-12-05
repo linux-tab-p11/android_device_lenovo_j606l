@@ -8,6 +8,13 @@ allow hal_bootctl_default boot_block_device:blk_file getattr;
 allow hal_bootctl_default ab_gpt_block_device:blk_file rw_file_perms;
 # A/B message in misc
 allow hal_bootctl_default misc_block_device:blk_file rw_file_perms;
+# The boot LUN of the UFS follows the slot: the HAL finds the LUN of the xbl
+# of the slot through its SCSI generic device in sysfs, and writes the
+# attribute with a query request on the UFS BSG node, which it looks up in /dev
+allow hal_bootctl_default sysfs_devices_block:dir r_dir_perms;
+allow hal_bootctl_default device:dir r_dir_perms;
+allow hal_bootctl_default ufs_bsg_device:chr_file rw_file_perms;
+allow hal_bootctl_default self:capability sys_rawio;
 # Binder priority inheritance: in recovery fastbootd calls in at a higher
 # priority, which the serving thread takes over
 allow hal_bootctl_default self:capability sys_nice;

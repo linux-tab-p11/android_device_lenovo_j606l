@@ -348,16 +348,33 @@ PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/configs/wifi/regulatory.db:$(TARGET_COPY_OUT_VENDOR)/firmware/regulatory.db \
     $(DEVICE_PATH)/configs/wifi/regulatory.db.p7s:$(TARGET_COPY_OUT_VENDOR)/firmware/regulatory.db.p7s
 
-# Boot control: Qualcomm's HAL (A/B attributes in the GPT).
-# No update_verifier without A/B updates: j606l-boot-successful marks the slot
-# successful once Android has booted
+# Boot control: Qualcomm's HAL (A/B attributes in the GPT)
 PRODUCT_SOONG_NAMESPACES += \
     hardware/qcom-caf/bootctrl
 
 PRODUCT_PACKAGES += \
     android.hardware.boot-service.qti \
-    android.hardware.boot-service.qti.recovery \
-    j606l-boot-successful
+    android.hardware.boot-service.qti.recovery
+
+# A/B updates: update_engine writes the other slot (from Android, or from
+# the recovery for adb sideload), update_verifier marks the slot successful
+# after the first boot, and the dex files are compiled for the new system
+# before the reboot
+PRODUCT_PACKAGES += \
+    checkpoint_gc \
+    otapreopt_script \
+    update_engine \
+    update_engine_sideload \
+    update_verifier
+
+PRODUCT_PACKAGES_DEBUG += \
+    update_engine_client
+
+AB_OTA_POSTINSTALL_CONFIG += \
+    RUN_POSTINSTALL_system=true \
+    POSTINSTALL_PATH_system=system/bin/otapreopt_script \
+    FILESYSTEM_TYPE_system=ext4 \
+    POSTINSTALL_OPTIONAL_system=true
 
 # Recovery: health HAL (battery for fastbootd) and fastboot HAL
 PRODUCT_PACKAGES += \
@@ -415,9 +432,10 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     gsi_skip_mount.cfg
 
-# Init: first stage fstab in the ramdisk, the rest on vendor
+# Init: the boot image holds the recovery, and for Android first stage init
+# moves into first_stage_ramdisk, where it reads the fstab; the rest on vendor
 PRODUCT_COPY_FILES += \
-    $(DEVICE_PATH)/rootdir/etc/fstab.j606l:$(TARGET_COPY_OUT_RAMDISK)/fstab.j606l \
+    $(DEVICE_PATH)/rootdir/etc/fstab.j606l:$(TARGET_COPY_OUT_RECOVERY)/root/first_stage_ramdisk/fstab.j606l \
     $(DEVICE_PATH)/rootdir/etc/fstab.j606l:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.j606l \
     $(DEVICE_PATH)/rootdir/etc/init.j606l.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.j606l.rc \
     $(DEVICE_PATH)/rootdir/etc/init.j606l.usb.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.j606l.usb.rc \

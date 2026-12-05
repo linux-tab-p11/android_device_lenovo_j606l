@@ -1,5 +1,9 @@
 # Lenovo's persist partition, mounted read only on /mnt/vendor/persist
 allow init mnt_vendor_file:dir mounton;
 
+# vbmeta and the chained recovery: their by-name links come from first stage
+# init (AVB), and the restorecon of /dev/block gives them their type
+allow init boot_block_device:lnk_file relabelto;
+
 # init.rc lowers discard_max_bytes of the userdata disk (UFS)
 allow init sysfs_devices_block:file w_file_perms;
