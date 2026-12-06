@@ -10,7 +10,9 @@
 # v1, with U-Boot compressed in place of the kernel and the device tree of
 # the kernel appended to it, with the "rot" property that makes U-Boot turn
 # its console a quarter of a turn. It is signed with the AVB key of recovery
-# (vbmeta chains to it, see BoardConfig.mk).
+# (vbmeta chains to it, see BoardConfig.mk), with a salt taken from its
+# content rather than a random one: the same U-Boot gives the same image, and
+# an update leaves recovery as it is.
 #
 ifeq ($(TARGET_DEVICE),j606l)
 
@@ -38,12 +40,18 @@ UBOOT_MAKE := \
     HOSTLDFLAGS="$(UBOOT_HOST_FLAGS) -fuse-ld=lld --rtlib=compiler-rt" \
     LEX=flex YACC=bison
 
-$(UBOOT_OUT)/.config: $(UBOOT_CONFIGS)
+# The configuration behind a stamp, not .config: siso gives the outputs of a
+# rule the time the rule ends, a .config newer than include/config/auto.conf
+# makes the build of U-Boot run syncconfig, which writes .config again, and
+# siso would then build U-Boot again at every build, with a new date in it
+UBOOT_CONFIG := $(UBOOT_OUT)/config.stamp
+$(UBOOT_CONFIG): $(UBOOT_CONFIGS)
 	$(hide) mkdir -p $(UBOOT_OUT)
 	$(hide) $(UBOOT_MAKE) qcom_defconfig qcom-phone.config lenovo-j606l.config
+	$(hide) touch $@
 
 UBOOT_BIN := $(UBOOT_OUT)/u-boot-nodtb.bin
-$(UBOOT_BIN): $(UBOOT_OUT)/.config \
+$(UBOOT_BIN): $(UBOOT_CONFIG) \
         $(shell find -L $(UBOOT_SRC) -type f -not -path '*/.git/*')
 	$(hide) $(UBOOT_MAKE) -j$(shell getconf _NPROCESSORS_ONLN) u-boot-nodtb.bin
 
@@ -70,6 +78,7 @@ $(UBOOT_IMAGE): $(UBOOT_BIN) $(UBOOT_DTB) $(HOST_OUT_EXECUTABLES)/fdtput \
 	    --output $@
 	$(hide) $(AVBTOOL) add_hash_footer --image $@ --partition_name recovery \
 	    --partition_size $(BOARD_RECOVERYIMAGE_PARTITION_SIZE) \
+	    --salt $$(sha256sum $(UBOOT_OUT)/image/u-boot.gz-dtb | cut -d ' ' -f 1) \
 	    --algorithm $(BOARD_AVB_RECOVERY_ALGORITHM) \
 	    --key $(BOARD_AVB_RECOVERY_KEY_PATH)
 	$(hide) $(AVBTOOL) extract_public_key --key $(BOARD_AVB_RECOVERY_KEY_PATH) \
