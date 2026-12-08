@@ -129,7 +129,7 @@ service tqftpserv /vendor/bin/tqftpserv
     oneshot
     stdio_to_kmsg
 
-service rmtfs /vendor/bin/rmtfs -o /dev/block/by-name -P -r -s
+service rmtfs /vendor/bin/rmtfs -o /dev/block/by-name -P -s
     class core
     user root
     group system
