@@ -40,7 +40,10 @@ constexpr uint32_t kDpm = 47;
 constexpr uint16_t kStartNetwork = 0x20;
 constexpr uint16_t kStopNetwork = 0x21;
 constexpr uint16_t kPacketServiceStatus = 0x22;
+constexpr uint16_t kModifyProfile = 0x28;
+constexpr uint16_t kGetProfileSettings = 0x2B;
 constexpr uint16_t kGetCurrentSettings = 0x2D;
+constexpr uint16_t kGetDefaultProfile = 0x49;
 constexpr uint16_t kSetIpFamily = 0x4D;
 constexpr uint16_t kBindMuxDataPort = 0xA2;
 constexpr uint16_t kSetDataFormat = 0x20;
@@ -52,6 +55,12 @@ constexpr uint16_t kVerboseReason3gpp = 6;
 constexpr char kIpaDevice[] = "rmnet_ipa0";
 constexpr char kIpaModemPort[] = "/sys/class/net/rmnet_ipa0/device/modem/";
 constexpr uint8_t kMaxCalls = 8;
+
+/* A profile of the modem: type 0 is 3GPP */
+struct __attribute__((packed)) ProfileId {
+    uint8_t type = 0;
+    uint8_t index;
+};
 
 /* The data port of the modem on IPA: an embedded endpoint, interface 1 */
 struct __attribute__((packed)) Endpoint {
@@ -390,6 +399,81 @@ ScopedAStatus RadioData::setupDataCall(int32_t serial, AccessNetwork accessNetwo
     }
     setupDataCallBase(result);
     respond()->setupDataCallResponse(noError(serial), result);
+    return ok();
+}
+
+/*
+ * The modem attaches to LTE with its default 3GPP profile. Android sends the
+ * APN of the SIM at every start, so the profile is written only when it
+ * differs: it is kept in the modem's file system. The new settings apply to
+ * the next attach.
+ */
+ScopedAStatus RadioData::setInitialAttachApn(int32_t serial,
+                                             const std::optional<aidl::DataProfileInfo>& profile) {
+    LOG_CALL << profile;
+    qmi::Tlvs settings;
+    if (!profile) {
+        // The network chooses the APN
+        settings.put(0x14, "", 0);
+    } else {
+        uint8_t pdpType;  // in the modem's numbering
+        switch (profile->protocol) {
+            case aidl::PdpProtocolType::IP:
+                pdpType = 0;
+                break;
+            case aidl::PdpProtocolType::IPV6:
+                pdpType = 2;
+                break;
+            case aidl::PdpProtocolType::IPV4V6:
+                pdpType = 3;
+                break;
+            default:
+                respond()->setInitialAttachApnResponse(
+                        errorResponse(serial, RadioError::INVALID_ARGUMENTS));
+                return ok();
+        }
+        settings.put(0x11, pdpType);
+        settings.put(0x14, profile->apn.data(), profile->apn.size());
+        settings.put(0x1B, profile->user.data(), profile->user.size());
+        settings.put(0x1C, profile->password.data(), profile->password.size());
+        // Same bits: PAP 1, CHAP 2
+        settings.put<uint8_t>(0x1D, uint8_t(profile->authType));
+    }
+
+    qmi::Client wds;
+    qmi::Tlvs req, resp;
+    int error = 0;
+    uint8_t index = 0;
+    const uint8_t embedded3gpp[] = {0 /* 3GPP */, 0 /* calls of the device, not tethered */};
+    req.put(0x01, embedded3gpp, sizeof(embedded3gpp));
+    if (!wds.open(kWds, std::chrono::seconds(3)) ||
+        !wds.request(kGetDefaultProfile, req, &resp, &error) || error ||
+        !resp.get(0x01, index)) {
+        LOG(ERROR) << "WDS default profile: error " << error;
+        respond()->setInitialAttachApnResponse(errorResponse(serial, RadioError::MODEM_ERR));
+        return ok();
+    }
+
+    req = qmi::Tlvs();
+    req.put(0x01, ProfileId{.index = index});
+    bool same = wds.request(kGetProfileSettings, req, &resp, &error) && !error;
+    for (uint8_t type : {0x11, 0x14, 0x1B, 0x1C, 0x1D}) {
+        const std::vector<uint8_t>* wanted = settings.get(type);
+        const std::vector<uint8_t>* current = resp.get(type);
+        if (wanted && (!current || *wanted != *current)) same = false;
+    }
+    if (!same) {
+        LOG(INFO) << "attach APN of profile " << int(index) << ": '"
+                  << (profile ? profile->apn : "") << "'";
+        req = settings;
+        req.put(0x01, ProfileId{.index = index});
+        if (!wds.request(kModifyProfile, req, nullptr, &error) || error) {
+            LOG(ERROR) << "WDS modify profile " << int(index) << ": error " << error;
+            respond()->setInitialAttachApnResponse(errorResponse(serial, RadioError::MODEM_ERR));
+            return ok();
+        }
+    }
+    respond()->setInitialAttachApnResponse(noError(serial));
     return ok();
 }
 

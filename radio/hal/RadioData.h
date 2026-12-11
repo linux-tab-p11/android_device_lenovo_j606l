@@ -36,6 +36,10 @@ class RadioData : public minimal::RadioData {
             const std::vector<std::string>& dnses, int32_t pduSessionId,
             const std::optional<::aidl::android::hardware::radio::data::SliceInfo>& sliceInfo,
             bool matchAllRuleAllowed) override;
+    ::ndk::ScopedAStatus setInitialAttachApn(
+            int32_t serial,
+            const std::optional<::aidl::android::hardware::radio::data::DataProfileInfo>& profile)
+            override;
 
   private:
     /* The connection of one IP family of a call */
