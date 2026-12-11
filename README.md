@@ -27,7 +27,7 @@ Works:
 | Battery | charging, charge limit (LineageOS charging control) |
 | Storage | `/data` with file-based encryption, in the inline crypto engine of the UFS |
 | Recovery | LineageOS recovery with fastbootd, on the same kernel, started from a U-Boot menu |
-| Updates | A/B updates, with U-Boot, through `adb sideload` |
+| Updates | A/B updates, with U-Boot, from the Updater app or through `adb sideload` |
 | Linux containers | the [Linux Container Framework](https://github.com/linuxcontainer-android/android_vendor_linuxcontainer) |
 
 Does not work, or is not there:
@@ -36,8 +36,8 @@ Does not work, or is not there:
 - KeyMint and Gatekeeper are software implementations: the mainline kernel does
   not talk to the keymaster TA of the TrustZone.
 - No metadata encryption (`dm-default-key` is not in the mainline kernel).
-- The Updater app has no update server: updates go through `adb sideload`
-  (see [Updates](#updates)).
+- Now and then the tablet freezes when the USB cable is plugged or unplugged
+  while it sleeps, and restarts after a while or with a long press of power.
 - The POGO dock has not been tested.
 
 ## Layout
@@ -108,7 +108,9 @@ stays on the other slot until the installation is complete. What you need:
 
 - an unlocked bootloader (`fastboot flashing unlock`, which wipes the tablet);
 - `boot.img`, `recovery.img`, `dtbo.img`, `vbmeta.img`, `system.img` and
-  `vendor.img`, from a release or from `out/target/product/j606l/`.
+  `vendor.img`, from the
+  [latest release](https://github.com/linux-tab-p11/local_manifests/releases/latest)
+  or from `out/target/product/j606l/` of your own build.
 
 `boot.img` holds the kernel and the LineageOS recovery: ABL boots it as
 Android. `recovery.img` is U-Boot, which ABL starts for the recovery (see
@@ -194,6 +196,12 @@ Updates are A/B: the update package is written to the slot that is not
 active, which becomes the active one at the next boot; the running slot
 stays as it was until then. The package holds every image of the build,
 U-Boot too, and leaves the Lenovo firmware partitions alone.
+
+The Updater app (Settings, System, Updater) finds the builds published as
+[releases of local_manifests](https://github.com/linux-tab-p11/local_manifests/releases),
+the repository that pins the sources of each build, and installs them while
+Android runs. A build of your own, or one downloaded by hand, goes through
+the recovery:
 
 ```
 adb reboot sideload

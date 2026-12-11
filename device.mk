@@ -370,6 +370,11 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES_DEBUG += \
     update_engine_client
 
+# The Updater app looks for builds in the JSON of the latest release of
+# local_manifests, the repository that pins the sources of each build
+PRODUCT_SYSTEM_EXT_PROPERTIES += \
+    lineage.updater.uri=https://github.com/linux-tab-p11/local_manifests/releases/latest/download/j606l.json
+
 AB_OTA_POSTINSTALL_CONFIG += \
     RUN_POSTINSTALL_system=true \
     POSTINSTALL_PATH_system=system/bin/otapreopt_script \
