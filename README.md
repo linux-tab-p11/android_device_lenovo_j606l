@@ -232,6 +232,8 @@ Android again, and shows a menu: volume keys or arrow keys move, power or
 Enter select.
 
 - LineageOS recovery (the default, after 5 seconds)
+- a system on the microSD card: the first one U-Boot finds there with an EFI
+  boot loader, such as Debian
 - reboot to Android, or to the bootloader (fastboot)
 - the microSD card as USB mass storage
 - a serial console over USB
@@ -239,13 +241,11 @@ Enter select.
 
 Settings go in `/metadata/u-boot/env.txt`, lines `name=value` that U-Boot
 imports at start. The file is outside verified boot, so changing it never
-breaks a signature. It can add menu entries from `bootmenu_6` on, for
-example Debian on the microSD card (the first bootable system U-Boot finds
-there), as the default entry after 3 seconds:
+breaks a signature. It can add menu entries from `bootmenu_7` on, or make
+the system on the microSD card the default entry after 3 seconds:
 
 ```
-bootmenu_6=Debian (microSD)=bootflow scan -b mmc; pause
-bootmenu_default=6
+bootmenu_default=1
 menu_timeout=3
 ```
 
