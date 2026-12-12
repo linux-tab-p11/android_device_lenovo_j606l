@@ -84,7 +84,10 @@ Mesa is built with meson inside the Android build: the build host needs
 meson >= 1.4, ninja, bison, flex and glslangValidator >= 12.2, either
 installed or in the directory given as `MESA3D_TOOLS_PATH`.
 
-`vendor/lenovo/j606l` comes from `setup-vendor.sh`:
+`repo sync` takes `vendor/lenovo/j606l`, the unmodified firmware of the
+tablet, from
+[android_vendor_lenovo_j606l](https://github.com/linux-tab-p11/android_vendor_lenovo_j606l).
+`setup-vendor.sh` makes it again:
 
 ```
 device/lenovo/j606l/setup-vendor.sh NONFREE LINUXFW
