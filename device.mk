@@ -370,10 +370,12 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES_DEBUG += \
     update_engine_client
 
-# The Updater app looks for builds in the JSON of the latest release of
-# local_manifests, the repository that pins the sources of each build
+# The Updater app looks for builds in the JSON of local_manifests, the
+# repository that pins the sources of each build and holds its release. Not
+# a file of the release: GitHub serves those through a redirect, which the
+# app does not follow for the JSON
 PRODUCT_SYSTEM_EXT_PROPERTIES += \
-    lineage.updater.uri=https://github.com/linux-tab-p11/local_manifests/releases/latest/download/j606l.json
+    lineage.updater.uri=https://raw.githubusercontent.com/linux-tab-p11/local_manifests/lineage-24.0/j606l.json
 
 AB_OTA_POSTINSTALL_CONFIG += \
     RUN_POSTINSTALL_system=true \
