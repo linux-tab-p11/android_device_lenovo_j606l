@@ -29,6 +29,9 @@ TARGET_KERNEL_ADDITIONAL_FLAGS := \
     HOSTCFLAGS="-Wno-gcc-install-dir-libstdcxx -I$(KERNEL_BUILD_TOOLS)/include" \
     HOSTLDFLAGS="-L$(KERNEL_BUILD_TOOLS)/lib64 -Wl,-rpath,$(KERNEL_BUILD_TOOLS)/lib64" \
     PAHOLE=$(KERNEL_BUILD_TOOLS)/bin/pahole
+# The "#n" in the kernel version counts the builds in the out directory of
+# whoever built it: one for every build, as from a clean tree
+TARGET_KERNEL_ADDITIONAL_FLAGS += KBUILD_BUILD_VERSION=1
 TARGET_KERNEL_ARCH := arm64
 TARGET_KERNEL_CLANG_COMPILE := true
 BOARD_KERNEL_IMAGE_NAME := Image.gz
