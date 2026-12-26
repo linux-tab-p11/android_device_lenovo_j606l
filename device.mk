@@ -147,15 +147,16 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     j606l-lid
 
-# Cameras (rear OV13B10, front OV8856 on camss): libcamera with the simple
-# pipeline and the software ISP, its camera3 HAL and our AIDL provider for it
+# Cameras (rear OV13B10, front OV8856 on camss): libcamera with the camss
+# pipeline, the OPE and the camss IPA, its camera3 HAL and our AIDL provider
+# for it
 PRODUCT_PACKAGES += \
     android.hardware.camera.provider-service.j606l
 
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/configs/camera/camera_hal.yaml:$(TARGET_COPY_OUT_VENDOR)/etc/libcamera/camera_hal.yaml \
-    $(DEVICE_PATH)/configs/camera/ipa/softisp/ov13b10.yaml:$(TARGET_COPY_OUT_VENDOR)/etc/libcamera/ipa/softisp/ov13b10.yaml \
-    $(DEVICE_PATH)/configs/camera/ipa/softisp/ov8856.yaml:$(TARGET_COPY_OUT_VENDOR)/etc/libcamera/ipa/softisp/ov8856.yaml \
+    $(DEVICE_PATH)/configs/camera/ipa/camss/ov13b10.yaml:$(TARGET_COPY_OUT_VENDOR)/etc/libcamera/ipa/camss/ov13b10.yaml \
+    $(DEVICE_PATH)/configs/camera/ipa/camss/ov8856.yaml:$(TARGET_COPY_OUT_VENDOR)/etc/libcamera/ipa/camss/ov8856.yaml \
     $(DEVICE_PATH)/configs/camera/ipa/softisp/uncalibrated.yaml:$(TARGET_COPY_OUT_VENDOR)/etc/libcamera/ipa/softisp/uncalibrated.yaml \
     frameworks/native/data/etc/android.hardware.camera.flash-autofocus.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.flash-autofocus.xml \
     frameworks/native/data/etc/android.hardware.camera.front.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.front.xml

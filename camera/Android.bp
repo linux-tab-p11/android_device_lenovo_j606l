@@ -39,6 +39,7 @@ cc_binary {
     // The camera3 module, loaded at run time
     required: [
         "camera.libcamera_j606l",
+        "ipa_camss_j606l",
         "ipa_softisp_j606l",
     ],
 }
