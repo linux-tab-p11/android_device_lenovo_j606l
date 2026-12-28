@@ -378,7 +378,7 @@ PRODUCT_PACKAGES_DEBUG += \
 # its ro.build.version.incremental ({incr}): it offers the incremental
 # package from that build when there is one, the full package otherwise
 PRODUCT_SYSTEM_EXT_PROPERTIES += \
-    lineage.updater.uri=https://raw.githubusercontent.com/linux-tab-p11/local_manifests/lineage-24.0/updater/{incr}.json
+    lineage.updater.uri=https://raw.githubusercontent.com/linux-tab-p11/local_manifests/lineage-24.0/{incr}.json
 
 AB_OTA_POSTINSTALL_CONFIG += \
     RUN_POSTINSTALL_system=true \
